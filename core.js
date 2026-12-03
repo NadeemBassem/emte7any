@@ -91,6 +91,13 @@ export const errText = (e) => ({
   username_taken: tr('Username already taken', 'اسم المستخدم مستخدم'),
   bad_username: tr('Username: 3-30 letters/digits', 'اسم المستخدم: 3-30 حرف أو رقم'),
   short_password: tr('Password too short (6+)', 'الباسورد قصير (6+)'),
+  bad_email: tr('Enter a valid email', 'اكتب إيميل صحيح'),
+  bad_phone: tr('Enter a valid phone number', 'اكتب رقم تليفون صحيح'),
+  email_taken: tr('This email is already registered', 'الإيميل ده مسجل قبل كده'),
+  register_failed: tr('Could not create the account. Try again.', 'معرفناش نعمل الحساب. جرب تاني.'),
+  not_approved: tr('Your account is not activated yet', 'حسابك لسه متفعلش'),
 }[e?.message || e] || (e?.message || String(e)));
 const _rc = Element.prototype.replaceChildren;
 Element.prototype.replaceChildren = function (...a) { return _rc.apply(this, a.flat(Infinity).filter((x) => x != null && x !== false)); };
+
+export const statusText = (s) => ({ published: tr('Published', 'منشور'), draft: tr('Draft', 'مسودة'), closed: tr('Closed', 'مقفول') }[s] || s);
