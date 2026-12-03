@@ -1,5 +1,5 @@
-import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, statusText, ic } from './core.js?v=7';
-import { typeName } from './teacher.js?v=7';
+import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, statusText, ic } from './core.js?v=8';
+import { typeName } from './teacher.js?v=8';
 
 // ---------------- Exam list ----------------
 export async function examList() {
@@ -90,6 +90,21 @@ export async function printExam(examId) {
       x.type === 'tf' && h('div', ind, key ? (String(x.answer.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('○ True   ○ False', '○ صح   ○ خطأ')),
       x.type === 'fill' && (key ? h('div', ind, (x.answer.accepted || []).join(' / ')) : null),
       x.type === 'essay' && (key ? h('div', ind, x.answer.model_answer) : [h('div', { class: 'line' }), h('div', { class: 'line' }), h('div', { class: 'line' })])); }));
+  root.append(paper(false)); const b = h('div', { class: 'pagebreak' }); b.append(paper(true)); root.append(b);
+  setTimeout(() => window.print(), 200);
+}
+
+// ---------------- Print question bank ----------------
+export function printBank(list, title) {
+  const root = document.getElementById('print-root'); root.replaceChildren();
+  const ind = { style: { margin: '2px 18px' } };
+  const head = (t) => h('div', {}, h('h1', {}, t), h('p', {}, tr('Questions: ', 'عدد الأسئلة: ') + list.length + '   \u00b7   ' + new Date().toLocaleDateString()));
+  const paper = (key) => h('div', {}, head(title + (key ? tr(' (Answer key)', ' (نموذج الإجابة)') : '')),
+    list.map((x, i) => h('div', { class: 'pq' }, h('b', { dir: 'auto' }, `${i + 1}. ${x.text}`),
+      x.type === 'mcq' && (x.options || []).map((o, j) => h('div', ind, { dir: 'auto' }, (key && (x.answer && x.answer.correct || []).includes(j) ? '\u2714 ' : '\u25cb ') + String.fromCharCode(65 + j) + '. ' + o)),
+      x.type === 'tf' && h('div', ind, key ? (String(x.answer && x.answer.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('\u25cb True   \u25cb False', '\u25cb صح   \u25cb خطأ')),
+      x.type === 'fill' && (key ? h('div', ind, (x.answer && x.answer.accepted || []).join(' / ')) : h('div', { class: 'line' })),
+      x.type === 'essay' && (key ? h('div', ind, (x.answer && x.answer.model_answer) || '') : [h('div', { class: 'line' }), h('div', { class: 'line' }), h('div', { class: 'line' })]))));
   root.append(paper(false)); const b = h('div', { class: 'pagebreak' }); b.append(paper(true)); root.append(b);
   setTimeout(() => window.print(), 200);
 }
