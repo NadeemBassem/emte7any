@@ -1,4 +1,4 @@
-import { sb, S, h, tr, mount, toast, modal, confirmDlg, spinner, field, fmtDate, q, api, log, uid, errText } from './core.js';
+import { sb, S, h, tr, mount, toast, modal, confirmDlg, spinner, field, fmtDate, q, api, log, uid, errText, ic } from './core.js';
 import * as T2 from './teacher2.js';
 
 export const TYPES = { mcq: ['Multiple choice', 'اختيار من متعدد'], fill: ['Fill in the blank', 'أكمل'], tf: ['True / False', 'صح وخطأ'], essay: ['Essay', 'مقالي'] };
@@ -27,10 +27,10 @@ async function dashboard() {
   const cnt = async (t, f) => { let r = sb.from(t).select('id', { count: 'exact', head: true }); if (f) r = f(r); const { count } = await r; return count || 0; };
   const [u, l, qn, ex, st] = await Promise.all([cnt('units'), cnt('lessons'), cnt('questions'), cnt('exams'), cnt('profiles', (r) => r.eq('role', 'student'))]);
   const { data: acts } = await sb.from('activity_log').select('*').order('at', { ascending: false }).limit(15);
-  const stat = (n, l, href) => h('a', { class: 'card stat', href }, n, h('small', {}, l));
-  return h('div', {},
+  const stat = (n, l, href, icn, grad) => h('a', { class: 'card stat', href }, h('span', { class: 'ic2', style: { background: grad } }, ic(icn)), h('div', {}, n, h('small', {}, l)));
+  return h('div', { class: 'page-in' },
     h('h1', {}, tr('Welcome, ', 'أهلاً، ') + (S.profile.full_name || '')),
-    h('div', { class: 'grid g4' }, stat(u, tr('Units', 'وحدات'), '#/t/library'), stat(l, tr('Lessons', 'دروس'), '#/t/library'), stat(qn, tr('Questions', 'أسئلة'), '#/t/bank'), stat(ex, tr('Exams', 'امتحانات'), '#/t/exams'), stat(st, tr('Students', 'طلاب'), '#/t/students')),
+    h('div', { class: 'grid g4 stagger' }, stat(u, tr('Units', 'وحدات'), '#/t/library', 'folder', 'linear-gradient(135deg,#6366f1,#8b5cf6)'), stat(l, tr('Lessons', 'دروس'), '#/t/library', 'file', 'linear-gradient(135deg,#0ea5e9,#6366f1)'), stat(qn, tr('Questions', 'أسئلة'), '#/t/bank', 'bulb', 'linear-gradient(135deg,#f59e0b,#f97316)'), stat(ex, tr('Exams', 'امتحانات'), '#/t/exams', 'note', 'linear-gradient(135deg,#10b981,#0ea5e9)'), stat(st, tr('Students', 'طلاب'), '#/t/students', 'spark', 'linear-gradient(135deg,#8b5cf6,#ec4899)')),
     h('div', { class: 'card' }, h('h3', {}, tr('Get started', 'ابدأ من هنا')),
       h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/t/library' }, '1. ' + tr('Add a unit and upload a PDF', 'ضيف وحدة وارفع PDF')),
         h('a', { class: 'btn sec', href: '#/t/students' }, '2. ' + tr('Add students', 'ضيف طلاب')), h('a', { class: 'btn sec', href: '#/t/exams/new' }, '3. ' + tr('Create an exam', 'اعمل امتحان')))),
@@ -80,12 +80,12 @@ async function library() {
         log('doc_uploaded', { name: f.name }); toast(tr('Uploaded', 'تم الرفع'), 'ok'); reload();
       } catch (e) { toast(e.message, 'bad'); }
     });
-    return h('span', {}, inp, h('button', { class: 'btn sec sm', onclick: () => inp.click() }, '📄 ' + tr('Upload PDF', 'ارفع PDF')));
+    return h('span', {}, inp, h('button', { class: 'btn sec sm', onclick: () => inp.click() }, [ic('upload'), ' ' + tr('Upload PDF', 'ارفع PDF')]));
   };
-  const docChip = (d) => h('span', { class: 'doc' }, '📄 ' + d.name + (d.pages ? ` (${d.pages})` : ''),
-    h('button', { class: 'btn sm', style: { padding: '1px 8px' }, onclick: () => generateModal(d, units, lessons) }, '✨ ' + tr('Generate questions', 'ولّد أسئلة')),
+  const docChip = (d) => h('span', { class: 'doc' }, [ic('file'), ' ' + d.name + (d.pages ? ` (${d.pages})` : '')],
+    h('button', { class: 'btn sm', style: { padding: '1px 8px' }, onclick: () => generateModal(d, units, lessons) }, [ic('spark'), ' ' + tr('Generate questions', 'ولّد أسئلة')]),
     h('button', { class: 'btn ghost sm', style: { padding: '1px 8px' }, onclick: async () => { const { data } = await sb.storage.from('documents').createSignedUrl(d.storage_path, 300); window.open(data.signedUrl, '_blank'); } }, tr('Open', 'فتح')),
-    h('button', { class: 'btn ghost sm', style: { padding: '1px 8px' }, onclick: async () => { if (await confirmDlg(tr('Delete this file?', 'تحذف الملف؟'))) { await sb.storage.from('documents').remove([d.storage_path]); await q(sb.from('documents').delete().eq('id', d.id)); reload(); } } }, '✕'));
+    h('button', { class: 'btn ghost sm', style: { padding: '1px 8px' }, onclick: async () => { if (await confirmDlg(tr('Delete this file?', 'تحذف الملف؟'))) { await sb.storage.from('documents').remove([d.storage_path]); await q(sb.from('documents').delete().eq('id', d.id)); reload(); } } }, ic('x')));
   root.append(h('div', { class: 'spread' }, h('h1', {}, tr('Library', 'المحتوى')), h('button', { class: 'btn', onclick: async () => { const n = await askName(tr('New unit', 'وحدة جديدة')); if (n) { await q(sb.from('units').insert({ title: n, position: units.length })); log('unit_created', { title: n }); reload(); } } }, '+ ' + tr('Add unit', 'إضافة وحدة'))));
   if (!units.length) root.append(h('div', { class: 'card empty' }, tr('Start by adding your first unit (Unit 1, Unit 2...). Lessons go inside each unit.', 'ابدأ بإضافة أول وحدة (الوحدة الأولى، الثانية...). والدروس بتتضاف جواها.')));
   units.forEach((u, ui) => {
@@ -95,15 +95,15 @@ async function library() {
         upload({ unit_id: u.id }),
         h('button', { class: 'btn sm', onclick: async () => { const n = await askName(tr('New lesson', 'درس جديد')); if (n) { await q(sb.from('lessons').insert({ unit_id: u.id, title: n, position: ls.length })); log('lesson_created', { title: n }); reload(); } } }, '+ ' + tr('Lesson', 'درس')),
         h('button', { class: 'btn ghost sm', onclick: () => move(units, u, -1) }, '↑'), h('button', { class: 'btn ghost sm', onclick: () => move(units, u, 1) }, '↓'),
-        h('button', { class: 'btn ghost sm', onclick: async () => { const n = await askName(tr('Rename unit', 'تعديل اسم الوحدة'), u.title); if (n) { await q(sb.from('units').update({ title: n }).eq('id', u.id)); reload(); } } }, '✎'),
-        h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete this unit with its lessons and files? Questions stay in the bank.', 'تحذف الوحدة بدروسها وملفاتها؟ الأسئلة هتفضل في البنك.'))) { const ds = docs.filter((d) => d.unit_id === u.id || ls.some((l) => l.id === d.lesson_id)); if (ds.length) await sb.storage.from('documents').remove(ds.map((d) => d.storage_path)); await q(sb.from('units').delete().eq('id', u.id)); reload(); } } }, '🗑')),
+        h('button', { class: 'btn ghost sm', onclick: async () => { const n = await askName(tr('Rename unit', 'تعديل اسم الوحدة'), u.title); if (n) { await q(sb.from('units').update({ title: n }).eq('id', u.id)); reload(); } } }, ic('pen')),
+        h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete this unit with its lessons and files? Questions stay in the bank.', 'تحذف الوحدة بدروسها وملفاتها؟ الأسئلة هتفضل في البنك.'))) { const ds = docs.filter((d) => d.unit_id === u.id || ls.some((l) => l.id === d.lesson_id)); if (ds.length) await sb.storage.from('documents').remove(ds.map((d) => d.storage_path)); await q(sb.from('units').delete().eq('id', u.id)); reload(); } } }, ic('trash'))),
       h('div', { class: 'lessons' },
         docs.filter((d) => d.unit_id === u.id).length ? h('div', { class: 'row', style: { padding: '8px 0' } }, h('span', { class: 'mut small' }, tr('Unit files:', 'ملفات الوحدة:')), docs.filter((d) => d.unit_id === u.id).map(docChip)) : null,
         !ls.length ? h('div', { class: 'mut small', style: { padding: '8px 0' } }, tr('No lessons yet', 'مفيش دروس لسه')) : null,
         ls.map((l, li) => h('div', { class: 'lesson' }, h('b', {}, `${ui + 1}.${li + 1} ${l.title}`), docs.filter((d) => d.lesson_id === l.id).map(docChip), h('span', { class: 'grow' }), upload({ lesson_id: l.id }),
           h('button', { class: 'btn ghost sm', onclick: () => move(ls, l, -1) }, '↑'), h('button', { class: 'btn ghost sm', onclick: () => move(ls, l, 1) }, '↓'),
-          h('button', { class: 'btn ghost sm', onclick: async () => { const n = await askName(tr('Rename lesson', 'تعديل اسم الدرس'), l.title); if (n) { await q(sb.from('lessons').update({ title: n }).eq('id', l.id)); reload(); } } }, '✎'),
-          h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete this lesson and its files?', 'تحذف الدرس وملفاته؟'))) { const ds = docs.filter((d) => d.lesson_id === l.id); if (ds.length) await sb.storage.from('documents').remove(ds.map((d) => d.storage_path)); await q(sb.from('lessons').delete().eq('id', l.id)); reload(); } } }, '🗑'))))));
+          h('button', { class: 'btn ghost sm', onclick: async () => { const n = await askName(tr('Rename lesson', 'تعديل اسم الدرس'), l.title); if (n) { await q(sb.from('lessons').update({ title: n }).eq('id', l.id)); reload(); } } }, ic('pen')),
+          h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete this lesson and its files?', 'تحذف الدرس وملفاته؟'))) { const ds = docs.filter((d) => d.lesson_id === l.id); if (ds.length) await sb.storage.from('documents').remove(ds.map((d) => d.storage_path)); await q(sb.from('lessons').delete().eq('id', l.id)); reload(); } } }, ic('trash')))))));
   });
   return root;
 }
@@ -120,7 +120,7 @@ function generateModal(doc, units, lessons) {
   const lang = h('select', {}, [['auto', 'Same as the file', 'نفس لغة الملف'], ['ar', 'Arabic', 'عربي'], ['en', 'English', 'إنجليزي']].map(([v, a, b]) => h('option', { value: v }, tr(a, b))));
   const pf = h('input', { type: 'number', min: 1, placeholder: tr('from page', 'من صفحة') }), pt = h('input', { type: 'number', min: 1, placeholder: tr('to page', 'إلى صفحة') });
   const out = h('div', {});
-  const go = h('button', { class: 'btn' }, '✨ ' + tr('Generate', 'ولّد الأسئلة'));
+  const go = h('button', { class: 'btn' }, [ic('spark'), ' ' + tr('Generate', 'ولّد الأسئلة')]);
   const body = h('div', {}, h('p', { class: 'mut' }, doc.name + (doc.pages ? ` · ${doc.pages} ${tr('pages', 'صفحة')}` : '')), rows,
     h('div', { class: 'grid g3' }, field(tr('Difficulty', 'الصعوبة'), diff), field(tr('Language', 'اللغة'), lang), h('div', {}, field(tr('Page range (optional)', 'نطاق الصفحات (اختياري)'), h('div', { class: 'row' }, pf, pt)))),
     h('p', { class: 'small mut' }, tr('Tip: for long books, generate a few pages at a time for better questions.', 'نصيحة: للكتب الطويلة ولّد كام صفحة كل مرة عشان الأسئلة تبقى أدق.')), go, out);
@@ -145,7 +145,7 @@ function generateModal(doc, units, lessons) {
     });
     out.replaceChildren(h('h3', {}, tr(`${list.length} questions. Review before saving`, `${list.length} سؤال. راجعهم قبل الحفظ`)), list.map((x, i) => {
       const card = h('div', { class: 'q sel' }, h('div', { class: 'spread' }, h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: true, onchange: (e) => { sel[i] = e.target.checked; card.classList.toggle('sel', sel[i]); } }), h('span', { class: 'tag' }, typeName(x.type)), x.topic && h('span', { class: 'tag gr' }, x.topic)),
-        h('button', { class: 'btn ghost sm', onclick: () => questionEditor(x, (nx) => { Object.assign(x, nx); showPreview(list); }, true) }, '✎ ' + tr('Edit', 'تعديل'))), renderQ(x));
+        h('button', { class: 'btn ghost sm', onclick: () => questionEditor(x, (nx) => { Object.assign(x, nx); showPreview(list); }, true) }, [ic('pen'), ' ' + tr('Edit', 'تعديل')])), renderQ(x));
       return card;
     }), h('div', { class: 'row' }, save));
   }
@@ -158,7 +158,7 @@ export function renderQ(x) {
     x.type === 'tf' && h('div', { class: 'mut' }, tr('Answer: ', 'الإجابة: ') + (String(k.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ'))),
     x.type === 'fill' && h('div', { class: 'mut' }, tr('Accepted: ', 'المقبول: ') + (k.accepted || []).join(' / ')),
     x.type === 'essay' && h('div', { class: 'mut small' }, tr('Model answer: ', 'إجابة نموذجية: ') + (k.model_answer || '-')),
-    x.explanation && h('div', { class: 'small mut' }, '💡 ' + x.explanation));
+    x.explanation && h('div', { class: 'small mut' }, [ic('bulb'), ' ' + x.explanation]));
 }
 
 // question editor (add / edit). onSave(newFields)
@@ -182,7 +182,7 @@ export function questionEditor(x, onSave, localOnly, units = [], lessons = []) {
     const t = typeSel.value; box.replaceChildren();
     if (t === 'mcq') {
       box.append(h('p', { class: 'small mut' }, tr('Tick the correct option(s)', 'علّم على الإجابة الصحيحة')));
-      opts.forEach((o, i) => box.append(h('div', { class: 'row', style: { marginBottom: '6px' } }, h('input', { type: 'checkbox', checked: correct.has(i), onchange: (e) => { e.target.checked ? correct.add(i) : correct.delete(i); } }), h('input', { type: 'text', value: o, class: 'grow', oninput: (e) => { opts[i] = e.target.value; } }), opts.length > 2 && h('button', { class: 'btn ghost sm', onclick: () => { opts.splice(i, 1); correct = new Set([...correct].filter((c) => c !== i).map((c) => (c > i ? c - 1 : c))); drawBox(); } }, '✕'))));
+      opts.forEach((o, i) => box.append(h('div', { class: 'row', style: { marginBottom: '6px' } }, h('input', { type: 'checkbox', checked: correct.has(i), onchange: (e) => { e.target.checked ? correct.add(i) : correct.delete(i); } }), h('input', { type: 'text', value: o, class: 'grow', oninput: (e) => { opts[i] = e.target.value; } }), opts.length > 2 && h('button', { class: 'btn ghost sm', onclick: () => { opts.splice(i, 1); correct = new Set([...correct].filter((c) => c !== i).map((c) => (c > i ? c - 1 : c))); drawBox(); } }, ic('x')))));
       if (opts.length < 6) box.append(h('button', { class: 'btn sec sm', onclick: () => { opts.push(''); drawBox(); } }, '+ ' + tr('Option', 'اختيار')));
     } else if (t === 'tf') box.append(h('div', { class: 'row' }, ['true', 'false'].map((v) => h('label', { class: 'row' }, h('input', { type: 'radio', name: 'tfv', checked: tfv === v, onchange: () => { tfv = v; } }), v === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')))));
     else if (t === 'fill') box.append(h('p', { class: 'small mut' }, tr('Write the blank as _____ in the question', 'اكتب الفراغ _____ في السؤال')), fillIn);
@@ -220,8 +220,8 @@ async function bank() {
     const f = qs.filter((x) => (!F.unit || x.unit_id === F.unit) && (!F.lesson || x.lesson_id === F.lesson) && (!F.type || x.type === F.type) && (!F.text || x.text.includes(F.text) || (x.topic || '').includes(F.text)));
     list.replaceChildren(h('p', { class: 'mut' }, `${f.length} ${tr('questions', 'سؤال')}`), !f.length ? h('div', { class: 'card empty' }, tr('No questions. Generate from a PDF in Library or add one manually.', 'مفيش أسئلة. ولّد من PDF في المحتوى أو ضيف سؤال يدوي.')) : f.map((x) => h('div', { class: 'q' },
       h('div', { class: 'spread' }, h('div', { class: 'row' }, h('span', { class: 'tag' }, typeName(x.type)), x.topic && h('span', { class: 'tag gr' }, x.topic), h('span', { class: 'tag y' }, x.difficulty), x.lesson_id && h('span', { class: 'small mut' }, lessons.find((l) => l.id === x.lesson_id)?.title)),
-        h('div', { class: 'row' }, h('button', { class: 'btn ghost sm', onclick: () => questionEditor(x, async (nx) => { await q(sb.from('questions').update(nx).eq('id', x.id)); Object.assign(x, nx); draw(); }, false, units, lessons) }, '✎'),
-          h('button', { class: 'btn ghost sm', onclick: async () => { if (!(await confirmDlg(tr('Delete this question?', 'تحذف السؤال؟')))) return; const { error } = await sb.from('questions').delete().eq('id', x.id); if (error) return toast(tr('This question is used in an exam and cannot be deleted.', 'السؤال ده مستخدم في امتحان ومينفعش يتمسح.'), 'bad'); qs.splice(qs.indexOf(x), 1); draw(); } }, '🗑'))), renderQ(x))));
+        h('div', { class: 'row' }, h('button', { class: 'btn ghost sm', onclick: () => questionEditor(x, async (nx) => { await q(sb.from('questions').update(nx).eq('id', x.id)); Object.assign(x, nx); draw(); }, false, units, lessons) }, ic('pen')),
+          h('button', { class: 'btn ghost sm', onclick: async () => { if (!(await confirmDlg(tr('Delete this question?', 'تحذف السؤال؟')))) return; const { error } = await sb.from('questions').delete().eq('id', x.id); if (error) return toast(tr('This question is used in an exam and cannot be deleted.', 'السؤال ده مستخدم في امتحان ومينفعش يتمسح.'), 'bad'); qs.splice(qs.indexOf(x), 1); draw(); } }, ic('trash')))), renderQ(x))));
   };
   draw();
   return h('div', {}, h('div', { class: 'spread' }, h('h1', {}, tr('Question bank', 'بنك الأسئلة')), h('button', { class: 'btn', onclick: () => questionEditor(null, async (nx) => { await q(sb.from('questions').insert({ ...nx, status: 'approved' })); location.reload(); }, false, units, lessons) }, '+ ' + tr('Add question', 'سؤال جديد'))),
