@@ -1,4 +1,4 @@
-import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, statusText } from './core.js';
+import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, statusText, ic } from './core.js';
 import { typeName } from './teacher.js';
 
 // ---------------- Exam list ----------------
@@ -10,8 +10,8 @@ export async function examList() {
       h('div', { class: 'card tbl' }, h('table', {}, h('thead', {}, h('tr', {}, heads.map(([a, b]) => h('th', {}, tr(a, b))))),
         h('tbody', {}, exams.map((e) => h('tr', {}, h('td', {}, h('a', { href: `#/t/exams/${e.id}` }, h('b', {}, e.title))), h('td', {}, e.exam_questions[0].count), h('td', {}, e.exam_students[0].count), h('td', {}, e.attempts[0].count),
           h('td', {}, h('span', { class: 'tag ' + (e.status === 'published' ? 'g' : e.status === 'closed' ? 'gr' : 'y') }, e.status === 'published' ? tr('Published', 'منشور') : e.status === 'closed' ? tr('Closed', 'مغلق') : tr('Draft', 'مسودة'))),
-          h('td', {}, h('div', { class: 'row' }, h('a', { class: 'btn sec sm', href: `#/t/exams/${e.id}` }, tr('Results', 'النتائج')), h('a', { class: 'btn ghost sm', href: `#/t/exams/${e.id}/edit` }, '✎'), h('button', { class: 'btn ghost sm', onclick: () => printExam(e.id) }, '🖨'),
-            h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete exam and all its results?', 'تحذف الامتحان وكل نتائجه؟'))) { const { error } = await sb.from('exams').delete().eq('id', e.id); if (error) toast(error.message, 'bad'); else location.reload(); } } }, '🗑')))))))));
+          h('td', {}, h('div', { class: 'row' }, h('a', { class: 'btn sec sm', href: `#/t/exams/${e.id}` }, tr('Results', 'النتائج')), h('a', { class: 'btn ghost sm', href: `#/t/exams/${e.id}/edit` }, ic('pen')), h('button', { class: 'btn ghost sm', onclick: () => printExam(e.id) }, ic('print')),
+            h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete exam and all its results?', 'تحذف الامتحان وكل نتائجه؟'))) { const { error } = await sb.from('exams').delete().eq('id', e.id); if (error) toast(error.message, 'bad'); else location.reload(); } } }, ic('trash'))))))))));
 }
 
 // ---------------- Exam editor ----------------
@@ -118,7 +118,7 @@ export async function examResults(id) {
   const heads = [['Student', 'الطالب'], ['Status', 'الحالة'], ['Score', 'الدرجة'], ['Time', 'الزمن'], ['Left exam', 'مرات الخروج'], ['', '']];
   const stat = (v, l) => h('div', { class: 'card stat' }, v, h('small', {}, l));
   return h('div', {},
-    h('div', { class: 'spread' }, h('div', {}, h('h1', { style: { marginBottom: 0 } }, ex.title), h('span', { class: 'tag ' + (ex.status === 'published' ? 'g' : 'y') }, statusText(ex.status))), h('div', { class: 'row' }, pubBtn, h('a', { class: 'btn ghost', href: `#/t/exams/${id}/edit` }, '✎ ' + tr('Edit', 'تعديل')), h('button', { class: 'btn ghost', onclick: () => printExam(id) }, '🖨 ' + tr('Print', 'طباعة')), h('button', { class: 'btn ghost', onclick: csv }, '⬇ CSV'))),
+    h('div', { class: 'spread' }, h('div', {}, h('h1', { style: { marginBottom: 0 } }, ex.title), h('span', { class: 'tag ' + (ex.status === 'published' ? 'g' : 'y') }, statusText(ex.status))), h('div', { class: 'row' }, pubBtn, h('a', { class: 'btn ghost', href: `#/t/exams/${id}/edit` }, [ic('pen'), ' ' + tr('Edit', 'تعديل')]), h('button', { class: 'btn ghost', onclick: () => printExam(id) }, [ic('print'), ' ' + tr('Print', 'طباعة')]), h('button', { class: 'btn ghost', onclick: csv }, [ic('file'), ' CSV']))),
     h('div', { class: 'grid g4', style: { margin: '16px 0' } }, stat(assigned.length, tr('Assigned', 'مُسنَد')), stat(subs.length, tr('Submitted', 'سلّموا')), stat(Math.round(avg) + '%', tr('Average', 'المتوسط')), stat(pending, tr('Essays to grade', 'مقالي للتصحيح'))),
     h('div', { class: 'card tbl' }, h('h3', {}, tr('Students', 'الطلاب')), h('table', {}, h('thead', {}, h('tr', {}, heads.map(([a, b]) => h('th', {}, tr(a, b))))),
       h('tbody', {}, assigned.map((r) => { const a = attempts.find((x) => x.student_id === r.student_id); const tms = a ? answers.filter((z) => z.attempt_id === a.id).reduce((s, z) => s + z.time_ms, 0) : 0;
@@ -157,12 +157,12 @@ export async function attemptReport(aid) {
   return h('div', {}, h('a', { href: `#/t/exams/${a.exams.id}` }, '← ' + a.exams.title),
     h('h1', {}, a.profiles.full_name), h('div', { class: 'grid g4' }, stat(done ? `${a.score}/${a.max_score}` : '-', tr('Score', 'الدرجة')), stat(done ? pct(a.score, a.max_score) + '%' : '-', tr('Percent', 'النسبة')), stat(fmtSec(answers.reduce((s, z) => s + z.time_ms, 0)), tr('Total time', 'الوقت الكلي')), stat(a.violations, tr('Times left the exam', 'مرات الخروج'))),
     h('div', { class: 'card' }, h('h3', {}, tr('Summary', 'الخلاصة')),
-      weak.length ? h('p', {}, '⚠ ' + tr('Weak topics: ', 'الجزئيات الضعيفة: ') + weak.map((z) => `${z.t} (${z.wrong}/${z.n})`).join('، ')) : h('p', {}, '✅ ' + tr('No weak topics detected.', 'مفيش جزئيات ضعيفة.')),
+      weak.length ? h('p', {}, [ic('warn'), ' ' + tr('Weak topics: ', 'الجزئيات الضعيفة: ') + weak.map((z) => `${z.t} (${z.wrong}/${z.n})`).join('، ')]) : h('p', {}, [ic('check'), ' ' + tr('No weak topics detected.', 'مفيش جزئيات ضعيفة.')]),
       hardTypes.length ? h('p', {}, tr('Hardest question types for this student: ', 'أنواع الأسئلة الصعبة على الطالب: ') + hardTypes.map(([k, z]) => `${typeName(k)} (${z.wrong}/${z.n})`).join('، ')) : null,
-      slow.length ? h('p', {}, '⏱ ' + tr('Took much longer than the class on: ', 'أخد وقت أطول بكتير من الفصل في: ') + slow.map((o) => `"${o.x.text.slice(0, 40)}" (${fmtSec(o.an.time_ms)} ${tr('vs', 'مقابل')} ${fmtSec(o.cls)})`).join('، ')) : null,
-      viol.length ? h('p', {}, '🚪 ' + tr('Left exam events: ', 'خروج من الامتحان: ') + viol.map((v) => `${v.kind} ${new Date(v.at).toLocaleTimeString()}`).join(' · ')) : null),
+      slow.length ? h('p', {}, [ic('clock'), ' ' + tr('Took much longer than the class on: ', 'أخد وقت أطول بكتير من الفصل في: ') + slow.map((o) => `"${o.x.text.slice(0, 40)}" (${fmtSec(o.an.time_ms)} ${tr('vs', 'مقابل')} ${fmtSec(o.cls)})`).join('، ')]) : null,
+      viol.length ? h('p', {}, [ic('door'), ' ' + tr('Left exam events: ', 'خروج من الامتحان: ') + viol.map((v) => `${v.kind} ${new Date(v.at).toLocaleTimeString()}`).join(' · ')]) : null),
     rows.map((o, i) => h('div', { class: 'q' }, h('div', { class: 'spread' }, h('div', { class: 'row' }, h('b', {}, i + 1 + '.'), h('span', { class: 'tag' }, typeName(o.x.type)), o.x.topic && h('span', { class: 'tag gr' }, o.x.topic)),
-      h('div', { class: 'row' }, h('span', { class: 'small mut' }, '⏱ ' + fmtSec(o.an?.time_ms) + (o.cls ? ` (${tr('class', 'الفصل')} ${fmtSec(o.cls)})` : '')), o.an?.graded ? h('span', { class: 'tag ' + (o.an.is_correct ? 'g' : 'r') }, `${o.an.score}/${o.r.points}`) : h('span', { class: 'tag y' }, tr('Needs grading', 'محتاج تصحيح')))),
+      h('div', { class: 'row' }, h('span', { class: 'small mut' }, [ic('clock'), ' ' + fmtSec(o.an?.time_ms) + (o.cls ? ` (${tr('class', 'الفصل')} ${fmtSec(o.cls)})` : '')]), o.an?.graded ? h('span', { class: 'tag ' + (o.an.is_correct ? 'g' : 'r') }, `${o.an.score}/${o.r.points}`) : h('span', { class: 'tag y' }, tr('Needs grading', 'محتاج تصحيح')))),
       h('p', { style: { fontWeight: 600 } }, o.x.text), h('div', {}, tr('Student answer: ', 'إجابة الطالب: '), h('b', {}, ans(o))), h('div', { class: 'mut small' }, tr('Correct: ', 'الصحيح: ') + key(o)), o.x.type === 'essay' && o.an && done ? gradeBox(o) : null)));
 }
 
@@ -186,12 +186,12 @@ export async function students() {
   });
   const cards = () => { const root = document.getElementById('print-root'); root.replaceChildren(h('h1', {}, tr('Student login details', 'بيانات دخول الطلاب')), h('p', {}, location.origin + location.pathname), h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' } }, list.map((s) => h('div', { class: 'pq', style: { border: '1px dashed #666', padding: '10px' } }, h('b', {}, s.full_name), h('div', {}, tr('Username: ', 'اليوزر: ') + s.username), h('div', {}, tr('Password: ', 'الباسورد: ') + (pw[s.id] || '')))))); setTimeout(() => window.print(), 200); };
   const heads = [['Name', 'الاسم'], ['Username', 'اليوزر'], ['Password', 'الباسورد'], ['', '']];
-  return h('div', {}, h('div', { class: 'spread' }, h('h1', {}, tr('Students', 'الطلاب')), list.length ? h('button', { class: 'btn ghost', onclick: cards }, '🖨 ' + tr('Print login cards', 'اطبع كروت الدخول')) : null),
+  return h('div', {}, h('div', { class: 'spread' }, h('h1', {}, tr('Students', 'الطلاب')), list.length ? h('button', { class: 'btn ghost', onclick: cards }, [ic('print'), ' ' + tr('Print login cards', 'اطبع كروت الدخول')]) : null),
     h('div', { class: 'card' }, h('h3', {}, tr('Add students', 'إضافة طلاب')), h('p', { class: 'mut small' }, tr('We create a username and password for each name. Students log in with them on the same login page.', 'بننشئ يوزر وباسورد لكل اسم. الطلاب بيدخلوا بيهم من نفس صفحة الدخول.')), h('div', { class: 'grid g2' }, field(tr('Username prefix (English letters)', 'بداية اليوزر (حروف إنجليزي)'), prefix), field(tr('Names', 'الأسماء'), names)), addBtn),
     h('div', { class: 'card tbl' }, !list.length ? h('div', { class: 'empty' }, tr('No students yet', 'لسه مفيش طلاب')) : h('table', {}, h('thead', {}, h('tr', {}, heads.map(([a, b]) => h('th', {}, tr(a, b))))),
       h('tbody', {}, list.map((s) => h('tr', {}, h('td', {}, s.full_name), h('td', {}, h('code', {}, s.username)), h('td', {}, h('code', {}, pw[s.id] || '-')),
         h('td', {}, h('div', { class: 'row' }, h('button', { class: 'btn ghost sm', onclick: async () => { const p = rpw(); try { await api('reset_student_password', { student_id: s.id, password: p }); toast(tr('New password: ', 'الباسورد الجديد: ') + p, 'ok'); setTimeout(() => location.reload(), 2500); } catch (e) { toast(errText(e), 'bad'); } } }, tr('Reset password', 'إعادة تعيين')),
-          h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete this student and results?', 'تحذف الطالب ونتائجه؟'))) { await api('delete_student', { student_id: s.id }); location.reload(); } } }, '🗑')))))))));
+          h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete this student and results?', 'تحذف الطالب ونتائجه؟'))) { await api('delete_student', { student_id: s.id }); location.reload(); } } }, ic('trash'))))))))));
 }
 
 // ---------------- PDF tools ----------------
@@ -201,14 +201,14 @@ export async function pdfTools() {
   let src = null, total = 0, rows = [];
   const out = h('div', {}); const viewer = h('div', {});
   const file = h('input', { type: 'file', accept: 'application/pdf' });
-  const destOpts = () => [h('option', { value: '' }, tr('Download only', 'تحميل فقط')), units.map((u) => [h('option', { value: 'u:' + u.id }, '📁 ' + u.title), lessons.filter((l) => l.unit_id === u.id).map((l) => h('option', { value: 'l:' + l.id }, '   ↳ ' + l.title))])];
+  const destOpts = () => [h('option', { value: '' }, tr('Download only', 'تحميل فقط')), units.map((u) => [h('option', { value: 'u:' + u.id }, u.title), lessons.filter((l) => l.unit_id === u.id).map((l) => h('option', { value: 'l:' + l.id }, '   ↳ ' + l.title))])];
   const draw = () => {
     if (!src) { out.replaceChildren(); return; }
     out.replaceChildren(h('div', { class: 'card' }, h('p', {}, h('b', {}, `${total} ${tr('pages', 'صفحة')}`), h('span', { class: 'mut small' }, ' · ' + tr('Open the file below to find the page numbers', 'افتح الملف تحت عشان تعرف أرقام الصفحات'))),
       rows.map((r, i) => h('div', { class: 'row', style: { marginBottom: '8px' } }, h('input', { type: 'text', placeholder: tr('Part name', 'اسم الجزء'), value: r.name, style: { width: '200px' }, oninput: (e) => { r.name = e.target.value; } }),
         tr('from', 'من'), h('input', { type: 'number', min: 1, max: total, value: r.from, style: { width: '80px' }, oninput: (e) => { r.from = +e.target.value; } }), tr('to', 'إلى'), h('input', { type: 'number', min: 1, max: total, value: r.to, style: { width: '80px' }, oninput: (e) => { r.to = +e.target.value; } }),
-        h('select', { style: { width: '220px' }, onchange: (e) => { r.dest = e.target.value; } }, destOpts()), rows.length > 1 && h('button', { class: 'btn ghost sm', onclick: () => { rows.splice(i, 1); draw(); } }, '✕'))),
-      h('div', { class: 'row' }, h('button', { class: 'btn sec', onclick: () => { const last = rows[rows.length - 1]; const n = Math.min(total, (last?.to || 0) + 1); rows.push({ name: '', from: n, to: n, dest: '' }); draw(); } }, '+ ' + tr('Add part', 'ضيف جزء')), h('button', { class: 'btn', onclick: run }, '✂ ' + tr('Split', 'قسّم')))));
+        h('select', { style: { width: '220px' }, onchange: (e) => { r.dest = e.target.value; } }, destOpts()), rows.length > 1 && h('button', { class: 'btn ghost sm', onclick: () => { rows.splice(i, 1); draw(); } }, ic('x')))),
+      h('div', { class: 'row' }, h('button', { class: 'btn sec', onclick: () => { const last = rows[rows.length - 1]; const n = Math.min(total, (last?.to || 0) + 1); rows.push({ name: '', from: n, to: n, dest: '' }); draw(); } }, '+ ' + tr('Add part', 'ضيف جزء')), h('button', { class: 'btn', onclick: run }, [ic('cut'), ' ' + tr('Split', 'قسّم')]))));
     out.querySelectorAll('select').forEach((s, i) => { s.value = rows[i].dest; });
   };
   async function run() {
