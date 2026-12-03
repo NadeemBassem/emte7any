@@ -1,5 +1,5 @@
-import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, statusText, ic } from './core.js?v=8';
-import { typeName } from './teacher.js?v=8';
+import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, statusText, ic } from './core.js?v=9';
+import { typeName } from './teacher.js?v=9';
 
 // ---------------- Exam list ----------------
 export async function examList() {
