@@ -1,5 +1,5 @@
-import { sb, S, h, tr, mount, toast, modal, confirmDlg, spinner, field, fmtDate, q, api, log, uid, errText, ic } from './core.js?v=6';
-import * as T2 from './teacher2.js?v=6';
+import { sb, S, h, tr, mount, toast, modal, confirmDlg, spinner, field, fmtDate, q, api, log, uid, errText, ic } from './core.js?v=7';
+import * as T2 from './teacher2.js?v=7';
 
 export const TYPES = { mcq: ['Multiple choice', 'اختيار من متعدد'], fill: ['Fill in the blank', 'أكمل'], tf: ['True / False', 'صح وخطأ'], essay: ['Essay', 'مقالي'] };
 export const typeName = (t) => tr(...TYPES[t]);
@@ -30,7 +30,7 @@ async function dashboard() {
   const stat = (n, l, href, icn, grad) => h('a', { class: 'card stat', href }, h('span', { class: 'ic2', style: { background: grad } }, ic(icn)), h('div', {}, n, h('small', {}, l)));
   return h('div', { class: 'page-in' },
     h('h1', {}, tr('Welcome, ', 'أهلاً، ') + (S.profile.full_name || '')),
-    h('div', { class: 'grid g4 stagger' }, stat(u, tr('Units', 'وحدات'), '#/t/library', 'folder', 'linear-gradient(135deg,#6366f1,#8b5cf6)'), stat(l, tr('Lessons', 'دروس'), '#/t/library', 'file', 'linear-gradient(135deg,#0ea5e9,#6366f1)'), stat(qn, tr('Questions', 'أسئلة'), '#/t/bank', 'bulb', 'linear-gradient(135deg,#f59e0b,#f97316)'), stat(ex, tr('Exams', 'امتحانات'), '#/t/exams', 'note', 'linear-gradient(135deg,#10b981,#0ea5e9)'), stat(st, tr('Students', 'طلاب'), '#/t/students', 'spark', 'linear-gradient(135deg,#8b5cf6,#ec4899)')),
+    h('div', { class: 'grid g4 stagger' }, stat(u, tr('Units', 'وحدات'), '#/t/library', 'folder', 'linear-gradient(135deg,#2563eb,#3b82f6)'), stat(l, tr('Lessons', 'دروس'), '#/t/library', 'file', 'linear-gradient(135deg,#0ea5e9,#2563eb)'), stat(qn, tr('Questions', 'أسئلة'), '#/t/bank', 'bulb', 'linear-gradient(135deg,#f59e0b,#f97316)'), stat(ex, tr('Exams', 'امتحانات'), '#/t/exams', 'note', 'linear-gradient(135deg,#10b981,#0ea5e9)'), stat(st, tr('Students', 'طلاب'), '#/t/students', 'spark', 'linear-gradient(135deg,#8b5cf6,#ec4899)')),
     h('div', { class: 'card' }, h('h3', {}, tr('Get started', 'ابدأ من هنا')),
       h('div', { class: 'row' }, h('a', { class: 'btn', href: '#/t/library' }, '1. ' + tr('Add a unit and upload a PDF', 'ضيف وحدة وارفع PDF')),
         h('a', { class: 'btn sec', href: '#/t/students' }, '2. ' + tr('Add students', 'ضيف طلاب')), h('a', { class: 'btn sec', href: '#/t/exams/new' }, '3. ' + tr('Create an exam', 'اعمل امتحان')))),
