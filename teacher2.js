@@ -1,5 +1,5 @@
-import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, statusText, ic } from './core.js?v=9';
-import { typeName } from './teacher.js?v=9';
+import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, statusText, ic } from './core.js?v=10';
+import { typeName } from './teacher.js?v=10';
 
 // ---------------- Exam list ----------------
 export async function examList() {
@@ -101,7 +101,7 @@ export function printBank(list, title) {
   const head = (t) => h('div', {}, h('h1', {}, t), h('p', {}, tr('Questions: ', 'عدد الأسئلة: ') + list.length + '   \u00b7   ' + new Date().toLocaleDateString()));
   const paper = (key) => h('div', {}, head(title + (key ? tr(' (Answer key)', ' (نموذج الإجابة)') : '')),
     list.map((x, i) => h('div', { class: 'pq' }, h('b', { dir: 'auto' }, `${i + 1}. ${x.text}`),
-      x.type === 'mcq' && (x.options || []).map((o, j) => h('div', { style: { margin: '2px 18px' }, dir: 'auto' }, (key && (x.answer && x.answer.correct || []).includes(j) ? '\u2714 ' : '\u25cb ') + String.fromCharCode(65 + j) + '. ' + o)),
+      x.type === 'mcq' && (x.options || []).map((o, j) => h('div', { style: { margin: '2px 18px' } }, (key && (x.answer && x.answer.correct || []).includes(j) ? '\u2714 ' : '\u25cb ') + String.fromCharCode(65 + j) + '. ' + o)),
       x.type === 'tf' && h('div', ind, key ? (String(x.answer && x.answer.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('\u25cb True   \u25cb False', '\u25cb صح   \u25cb خطأ')),
       x.type === 'fill' && (key ? h('div', ind, (x.answer && x.answer.accepted || []).join(' / ')) : h('div', { class: 'line' })),
       x.type === 'essay' && (key ? h('div', ind, (x.answer && x.answer.model_answer) || '') : [h('div', { class: 'line' }), h('div', { class: 'line' }), h('div', { class: 'line' })]))));
