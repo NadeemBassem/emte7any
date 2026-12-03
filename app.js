@@ -1,5 +1,6 @@
 import { sb, S, h, tr, setLang, applyLang, mount, toast, field, spinner, emailFor, errText } from './core.js';
 
+import { SUPABASE_URL, SUPABASE_KEY, ADMIN_WHATSAPP } from './config.js';
 const routes = {};
 export function route(pattern, fn) { routes[pattern] = fn; }
 export const go = (p) => { location.hash = p; };
@@ -52,6 +53,7 @@ function authForm(mode) {
   const id = h('input', { type: 'text', autocomplete: 'username', placeholder: mode === 'login' ? tr('Username or email', 'اسم المستخدم أو الإيميل') : 'email@example.com' });
   const pw = h('input', { type: 'password', autocomplete: mode === 'login' ? 'current-password' : 'new-password' });
   const name = h('input', { type: 'text' });
+  const phone = h('input', { type: 'tel', placeholder: '01xxxxxxxxx', autocomplete: 'tel' });
   const btn = h('button', { class: 'btn lg', style: { width: '100%', justifyContent: 'center' } }, mode === 'login' ? tr('Log in', 'دخول') : tr('Create account', 'إنشاء الحساب'));
   const submit = async (e) => {
     e.preventDefault(); err.textContent = ''; btn.disabled = true;
@@ -61,7 +63,10 @@ function authForm(mode) {
         if (error) throw new Error(tr('Wrong username/email or password', 'اليوزر أو الباسورد غلط'));
       } else {
         if (pw.value.length < 6) throw new Error(tr('Password must be at least 6 characters', 'الباسورد لازم 6 حروف على الأقل'));
-        const { error } = await sb.auth.signUp({ email: id.value.trim(), password: pw.value, options: { data: { full_name: name.value.trim() } } });
+        const rr = await fetch(SUPABASE_URL + '/functions/v1/api', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ action: 'register_teacher', email: id.value, password: pw.value, phone: phone.value, full_name: name.value }) });
+        const rj = await rr.json().catch(() => ({ error: 'bad_response' }));
+        if (!rr.ok || rj.error) throw new Error(rj.error || 'error');
+        const { error } = await sb.auth.signInWithPassword({ email: id.value.trim().toLowerCase(), password: pw.value });
         if (error) throw error;
       }
       await boot();
@@ -72,6 +77,7 @@ function authForm(mode) {
     h('form', { class: 'card', onsubmit: submit },
       h('h2', { class: 'center' }, mode === 'login' ? tr('Welcome back', 'أهلاً بيك') : tr('Teacher sign up', 'تسجيل مدرس جديد')),
       mode === 'signup' && field(tr('Full name', 'الاسم'), name),
+      mode === 'signup' && field(tr('Phone number (WhatsApp)', 'رقم التليفون (واتساب)'), phone),
       field(mode === 'login' ? tr('Username or email', 'اسم المستخدم أو الإيميل') : tr('Email', 'الإيميل'), id),
       field(tr('Password', 'كلمة المرور'), pw), err, btn,
       h('p', { class: 'center small mut' }, mode === 'login'
@@ -97,6 +103,7 @@ export async function render() {
   }
   if (!S.profile.active) { await sb.auth.signOut(); toast(tr('Account disabled', 'الحساب متوقف'), 'bad'); S.profile = null; return mount(authForm('login')); }
   const role = S.profile.role;
+  if (role === 'teacher' && !teacherOk(S.profile)) return mount(pendingScreen());
   const base = role === 'admin' ? '/a' : role === 'teacher' ? '/t' : '/s';
   if (!hash.startsWith(base)) return go(base);
   mount(shell(spinner(), []));
@@ -109,3 +116,21 @@ applyLang();
 window.addEventListener('hashchange', render);
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { S.profile = null; } });
 boot();
+
+export const teacherOk = (p) => p.approval === 'approved' || (p.approval === 'temp' && p.approved_until && new Date(p.approved_until) > new Date());
+
+function pendingScreen() {
+  const p = S.profile; const rejected = p.approval === 'rejected'; const expired = p.approval === 'temp';
+  const msg = encodeURIComponent('Hello, I signed up on Emte7any with the email ' + (p.email || '') + '. I paid the subscription, here is my receipt.');
+  const wa = 'https://wa.me/' + ADMIN_WHATSAPP + '?text=' + msg;
+  return h('div', { class: 'login-box' },
+    h('a', { class: 'brand', href: '#/', style: { justifyContent: 'center', marginBottom: '16px' } }, h('i', {}, 'ا'), 'Emte7any'),
+    h('div', { class: 'card center' },
+      h('h2', {}, rejected ? tr('Your request was declined', 'طلبك اترفض') : expired ? tr('Your trial ended', 'التجربة خلصت') : tr('Your account is waiting for activation', 'حسابك مستني التفعيل')),
+      h('p', { class: 'mut' }, rejected ? tr('Contact us on WhatsApp if you think this is a mistake.', 'كلمنا على واتساب لو شايف إن ده غلط.') : tr('To activate your account, pay the subscription fee and send the payment receipt to us on WhatsApp together with your email: ', 'عشان نفعّل حسابك، ادفع قيمة الاشتراك وابعت إيصال الدفع على واتساب مع الإيميل بتاعك: ') + (p.email || '')),
+      h('p', {}, h('a', { class: 'btn lg', href: wa, target: '_blank', rel: 'noopener' }, tr('Message us on WhatsApp', 'كلمنا على واتساب'))),
+      h('p', { class: 'small mut' }, tr('Once we confirm your payment, press the button below.', 'أول ما نأكد الدفع، دوس الزرار ده.')),
+      h('div', { class: 'row', style: { justifyContent: 'center' } },
+        h('button', { class: 'btn sec', onclick: async () => { await loadProfile(); render(); } }, tr('Check my status', 'اتأكد من حالة حسابي')),
+        h('button', { class: 'btn ghost', onclick: async () => { await sb.auth.signOut(); S.profile = null; location.hash = '#/'; render(); } }, tr('Log out', 'خروج')))));
+}
