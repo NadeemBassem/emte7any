@@ -1,4 +1,4 @@
-import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText } from './core.js';
+import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, statusText } from './core.js';
 import { typeName } from './teacher.js';
 
 // ---------------- Exam list ----------------
@@ -118,7 +118,7 @@ export async function examResults(id) {
   const heads = [['Student', 'الطالب'], ['Status', 'الحالة'], ['Score', 'الدرجة'], ['Time', 'الزمن'], ['Left exam', 'مرات الخروج'], ['', '']];
   const stat = (v, l) => h('div', { class: 'card stat' }, v, h('small', {}, l));
   return h('div', {},
-    h('div', { class: 'spread' }, h('div', {}, h('h1', { style: { marginBottom: 0 } }, ex.title), h('span', { class: 'tag ' + (ex.status === 'published' ? 'g' : 'y') }, ex.status)), h('div', { class: 'row' }, pubBtn, h('a', { class: 'btn ghost', href: `#/t/exams/${id}/edit` }, '✎ ' + tr('Edit', 'تعديل')), h('button', { class: 'btn ghost', onclick: () => printExam(id) }, '🖨 ' + tr('Print', 'طباعة')), h('button', { class: 'btn ghost', onclick: csv }, '⬇ CSV'))),
+    h('div', { class: 'spread' }, h('div', {}, h('h1', { style: { marginBottom: 0 } }, ex.title), h('span', { class: 'tag ' + (ex.status === 'published' ? 'g' : 'y') }, statusText(ex.status))), h('div', { class: 'row' }, pubBtn, h('a', { class: 'btn ghost', href: `#/t/exams/${id}/edit` }, '✎ ' + tr('Edit', 'تعديل')), h('button', { class: 'btn ghost', onclick: () => printExam(id) }, '🖨 ' + tr('Print', 'طباعة')), h('button', { class: 'btn ghost', onclick: csv }, '⬇ CSV'))),
     h('div', { class: 'grid g4', style: { margin: '16px 0' } }, stat(assigned.length, tr('Assigned', 'مُسنَد')), stat(subs.length, tr('Submitted', 'سلّموا')), stat(Math.round(avg) + '%', tr('Average', 'المتوسط')), stat(pending, tr('Essays to grade', 'مقالي للتصحيح'))),
     h('div', { class: 'card tbl' }, h('h3', {}, tr('Students', 'الطلاب')), h('table', {}, h('thead', {}, h('tr', {}, heads.map(([a, b]) => h('th', {}, tr(a, b))))),
       h('tbody', {}, assigned.map((r) => { const a = attempts.find((x) => x.student_id === r.student_id); const tms = a ? answers.filter((z) => z.attempt_id === a.id).reduce((s, z) => s + z.time_ms, 0) : 0;
