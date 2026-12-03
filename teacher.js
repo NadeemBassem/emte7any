@@ -6,7 +6,7 @@ export const typeName = (t) => tr(...TYPES[t]);
 const NAV = () => [['/t', tr('Home', 'الرئيسية')], ['/t/library', tr('Library', 'المحتوى')], ['/t/bank', tr('Question bank', 'بنك الأسئلة')], ['/t/exams', tr('Exams', 'الامتحانات')], ['/t/students', tr('Students', 'الطلاب')], ['/t/pdf', tr('PDF tools', 'أدوات PDF')]];
 
 export async function view(hash, shell) {
-  const page = (c) => mount(shell(c, NAV()));
+  const page = (c) => { if (location.hash.replace(/^#/, '') !== hash) return; mount(shell(c, NAV())); };
   const [, , sec, id, sub] = hash.split('/');
   if (!sec) return page(await dashboard());
   if (sec === 'library') return page(await library());
@@ -153,7 +153,7 @@ function generateModal(doc, units, lessons) {
 
 export function renderQ(x) {
   const k = x.answer || {};
-  return h('div', {}, h('p', { style: { fontWeight: 600, margin: '8px 0' } }, x.text),
+  return h('div', {}, h('p', { dir: 'auto', style: { fontWeight: 600, margin: '8px 0' } }, x.text),
     x.type === 'mcq' && x.options.map((o, i) => h('div', { class: 'opt' + ((k.correct || []).includes(i) ? ' good' : '') }, String.fromCharCode(65 + i) + '. ' + o)),
     x.type === 'tf' && h('div', { class: 'mut' }, tr('Answer: ', 'الإجابة: ') + (String(k.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ'))),
     x.type === 'fill' && h('div', { class: 'mut' }, tr('Accepted: ', 'المقبول: ') + (k.accepted || []).join(' / ')),
