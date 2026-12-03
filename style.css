@@ -161,3 +161,35 @@ tr:last-child td{border-bottom:0}
 .pq .line{border-bottom:1px solid #999;height:26px}
 @media(max-width:700px){.top .container{height:auto;padding:8px 20px;flex-wrap:wrap}.nav a{padding:6px 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- inner screens: shared icon + polish (v2) ---- */
+.sic{display:inline-flex;width:16px;height:16px;vertical-align:-3px;flex:none}
+.sic svg{width:100%;height:100%}
+.sic-g{color:var(--acc)} .sic-r{color:var(--bad)} .sic-y{color:var(--warn)}
+.ic2{width:40px;height:40px;border-radius:12px;display:inline-grid;place-items:center;color:#fff;box-shadow:0 6px 14px rgba(99,102,241,.28);margin-bottom:8px}
+.ic2 .sic{width:20px;height:20px;vertical-align:0}
+a.card.stat{text-decoration:none;color:inherit;transition:transform .25s,box-shadow .25s}
+a.card.stat:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(99,102,241,.16)}
+.page-in{animation:fadeUp .5s ease both}
+.stagger>*{animation:fadeUp .55s ease both}
+.stagger>*:nth-child(2){animation-delay:.07s}.stagger>*:nth-child(3){animation-delay:.14s}
+.stagger>*:nth-child(4){animation-delay:.21s}.stagger>*:nth-child(5){animation-delay:.28s}
+.stagger>*:nth-child(6){animation-delay:.35s}.stagger>*:nth-child(7){animation-delay:.42s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card h3{margin-top:0}
+.q,.unit{transition:box-shadow .25s,border-color .25s}
+.q:hover,.unit:hover{box-shadow:0 10px 26px rgba(99,102,241,.12);border-color:rgba(99,102,241,.35)}
+.tag{display:inline-flex;align-items:center;gap:4px}
+.btn .sic{margin-inline-end:2px}
+
+/* ---- pending / payment block ---- */
+.price-box{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:4px 0 10px}
+.price-old{text-decoration:line-through;color:var(--mut);font-size:19px}
+.price-now{font-size:34px;font-weight:800;background:linear-gradient(90deg,#6366f1,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.pay-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(255,255,255,.7);display:flex;flex-direction:column;align-items:center;gap:8px;transition:box-shadow .25s,transform .25s}
+.pay-card:hover{box-shadow:0 12px 28px rgba(99,102,241,.14);transform:translateY(-2px)}
+.pay-card h4{margin:0;font-size:15px}
+.pay-qr{width:150px;height:150px;border-radius:12px;border:1px solid var(--line)}
+.pay-handle{font-size:12.5px;color:var(--mut);direction:ltr;word-break:break-all}
+@media (max-width:520px){.pay-grid{grid-template-columns:1fr}.pay-qr{width:170px;height:170px}}
