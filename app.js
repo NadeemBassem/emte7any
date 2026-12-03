@@ -17,11 +17,23 @@ export function shell(content, nav) {
     h('div', { class: 'page' }, h('div', { class: 'container' }, content)));
 }
 
+const BOOK_OPEN = '<svg viewBox="0 0 64 48" fill="none"><path d="M4 9C13 3 25 3 32 9c7-6 19-6 28 0v31c-9-6-21-6-28 0-7-6-19-6-28 0z" fill="currentColor"/><path d="M32 9v31" stroke="rgba(0,0,0,.18)" stroke-width="2"/><path d="M10 15c6-3 13-3 17 0M10 22c6-3 13-3 17 0M37 15c6-3 13-3 17 0M37 22c6-3 13-3 17 0" stroke="rgba(0,0,0,.15)" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const BOOK_CLOSED = '<svg viewBox="0 0 48 60" fill="none"><rect x="7" y="2" width="34" height="56" rx="5" fill="currentColor"/><rect x="7" y="2" width="11" height="56" rx="5" fill="rgba(0,0,0,.2)"/><rect x="23" y="14" width="12" height="4" rx="2" fill="rgba(255,255,255,.55)"/><rect x="23" y="23" width="12" height="4" rx="2" fill="rgba(255,255,255,.35)"/></svg>';
+const bk = (cls, closed) => h('div', { class: 'bk ' + cls, html: closed ? BOOK_CLOSED : BOOK_OPEN });
+const ICONS = {
+  ai: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>', 'linear-gradient(135deg,#6366f1,#8b5cf6)'],
+  lock: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 8.4-7 9.8-4.1-1.4-7-5.4-7-9.8V5.8z"/><rect x="9.2" y="10.5" width="5.6" height="4.5" rx="1.2"/><path d="M10.4 10.5V9.2a1.6 1.6 0 0 1 3.2 0v1.3"/></svg>', 'linear-gradient(135deg,#0ea5e9,#2563eb)'],
+  chart: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15a1 1 0 0 0 1 1h15"/><path d="M8.5 16v-4.5M12.5 16V8.5M16.5 16v-3" stroke-width="2.4"/></svg>', 'linear-gradient(135deg,#10b981,#059669)'],
+  layers: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3.5 12.3L12 16.5l8.5-4.2"/><path d="M3.5 16.3L12 20.5l8.5-4.2"/></svg>', 'linear-gradient(135deg,#f59e0b,#f97316)'],
+  scissors: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6.5" r="2.6"/><circle cx="6" cy="17.5" r="2.6"/><path d="M8.3 8.3L20 19M8.3 15.7L20 5"/></svg>', 'linear-gradient(135deg,#ec4899,#d946ef)'],
+  send: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg>', 'linear-gradient(135deg,#14b8a6,#06b6d4)'],
+};
+
 function landing() {
-  const f = (i, a, b, c, d) => h('div', { class: 'card feat' }, h('b', {}, i), h('h3', {}, tr(a, b)), h('p', { class: 'mut' }, tr(c, d)));
+  const f = (k, a, b, c, d) => h('div', { class: 'card feat' }, h('div', { class: 'ic', style: { background: ICONS[k][1] }, html: ICONS[k][0] }), h('h3', {}, tr(a, b)), h('p', { class: 'mut' }, tr(c, d)));
   return h('div', {},
-    h('div', { class: 'hero' }, h('div', { class: 'container' },
-      h('div', { class: 'row', style: { marginBottom: '30px' } }, h('div', { class: 'brand', style: { color: '#fff' } }, h('i', { style: { background: '#fff', color: '#4f46e5' } }, 'ا'), 'Emte7any'),
+    h('div', { class: 'hero' }, bk('bk1'), bk('bk2', true), bk('bk3'), bk('bk4', true), bk('bk5'), h('div', { class: 'container' },
+      h('div', { class: 'row top-row', style: { marginBottom: '30px' } }, h('div', { class: 'brand' }, h('i', {}, 'ا'), 'Emte7any'),
         h('span', { class: 'grow' }), h('button', { class: 'btn ghost sm', onclick: () => { setLang(S.lang === 'ar' ? 'en' : 'ar'); render(); } }, S.lang === 'ar' ? 'English' : 'عربي')),
       h('h1', {}, tr('Turn any PDF into a secure exam in minutes', 'حوّل أي ملف PDF لامتحان آمن في دقائق')),
       h('p', {}, tr('Upload your lesson, let AI write the question bank, send the exam to your students, and see exactly what each student struggles with.', 'ارفع الدرس، والذكاء الاصطناعي يكتب بنك الأسئلة، ابعت الامتحان لطلابك، وشوف بالظبط كل طالب بيتعثر في إيه.')),
@@ -31,13 +43,13 @@ function landing() {
     h('div', { class: 'container sect' },
       h('h2', { class: 'center' }, tr('Everything a teacher needs', 'كل اللي المدرس محتاجه')),
       h('div', { class: 'grid g3', style: { marginTop: '24px' } },
-        f('🧠', 'AI question bank', 'بنك أسئلة بالذكاء الاصطناعي', 'Multiple choice, fill in the blank, true/false and essay questions from your PDF, Arabic or English, even scanned.', 'اختيار من متعدد، أكمل، صح وغلط، ومقالي من ملف الـ PDF، عربي أو إنجليزي حتى لو ممسوح ضوئياً.'),
-        f('🔒', 'Secure one-attempt exams', 'امتحانات آمنة بمحاولة واحدة', 'Full-screen exam, one attempt per student checked on the server, warnings and auto-submit when a student leaves.', 'امتحان بشاشة كاملة، محاولة واحدة لكل طالب بتتأكد من السيرفر، وتحذيرات وتسليم تلقائي لو الطالب خرج.'),
-        f('📊', 'Reports per student', 'تقارير لكل طالب', 'Time spent on each question, weak topics and hard question types for every student, plus a class-wide sheet.', 'الوقت اللي استغرقه في كل سؤال، الجزئيات الضعيفة ونوع الأسئلة الصعب لكل طالب، وشيت عام للفصل.'),
-        f('📚', 'Units and lessons', 'وحدات ودروس', 'Organise your material as units and lessons, attach PDFs to each, and build exams from any mix.', 'نظّم المادة في وحدات ودروس، وارفع PDF لكل واحد، واعمل امتحان من أي خليط.'),
-        f('✂️', 'PDF splitter', 'تقسيم الـ PDF', 'Have the whole book in one file? Cut it into lessons in a few clicks.', 'عندك الكتاب كله في ملف؟ قسّمه لدروس بكام ضغطة.'),
-        f('🖨️', 'Print or send', 'اطبع أو ابعت', 'Print the exam with an answer key, or send it online with a username and password for each student.', 'اطبع الامتحان مع نموذج الإجابة، أو ابعته أونلاين بيوزر وباسورد لكل طالب.'))),
-    h('div', { style: { background: '#fff' } }, h('div', { class: 'container sec steps' },
+        f('ai', 'AI question bank', 'بنك أسئلة بالذكاء الاصطناعي', 'Multiple choice, fill in the blank, true/false and essay questions from your PDF, Arabic or English, even scanned.', 'اختيار من متعدد، أكمل، صح وغلط، ومقالي من ملف الـ PDF، عربي أو إنجليزي حتى لو ممسوح ضوئياً.'),
+        f('lock', 'Secure one-attempt exams', 'امتحانات آمنة بمحاولة واحدة', 'Full-screen exam, one attempt per student checked on the server, warnings and auto-submit when a student leaves.', 'امتحان بشاشة كاملة، محاولة واحدة لكل طالب بتتأكد من السيرفر، وتحذيرات وتسليم تلقائي لو الطالب خرج.'),
+        f('chart', 'Reports per student', 'تقارير لكل طالب', 'Time spent on each question, weak topics and hard question types for every student, plus a class-wide sheet.', 'الوقت اللي استغرقه في كل سؤال، الجزئيات الضعيفة ونوع الأسئلة الصعب لكل طالب، وشيت عام للفصل.'),
+        f('layers', 'Units and lessons', 'وحدات ودروس', 'Organise your material as units and lessons, attach PDFs to each, and build exams from any mix.', 'نظّم المادة في وحدات ودروس، وارفع PDF لكل واحد، واعمل امتحان من أي خليط.'),
+        f('scissors', 'PDF splitter', 'تقسيم الـ PDF', 'Have the whole book in one file? Cut it into lessons in a few clicks.', 'عندك الكتاب كله في ملف؟ قسّمه لدروس بكام ضغطة.'),
+        f('send', 'Print or send', 'اطبع أو ابعت', 'Print the exam with an answer key, or send it online with a username and password for each student.', 'اطبع الامتحان مع نموذج الإجابة، أو ابعته أونلاين بيوزر وباسورد لكل طالب.'))),
+    h('div', { style: { background: '#fff' } }, h('div', { class: 'container sect steps' },
       h('h2', { class: 'center' }, tr('How it works', 'بتشتغل إزاي')),
       h('div', { class: 'grid g4', style: { marginTop: '28px' } },
         h('div', { class: 'card' }, h('h3', {}, tr('Upload', 'ارفع')), h('p', { class: 'mut' }, tr('Add a PDF to a unit or lesson.', 'ضيف PDF لوحدة أو درس.'))),
@@ -72,7 +84,7 @@ function authForm(mode) {
       await boot();
     } catch (ex) { err.textContent = ex.message; btn.disabled = false; }
   };
-  return h('div', { class: 'login-box' },
+  return h('div', { class: 'login-box' }, bk('lb1'), bk('lb2', true),
     h('a', { class: 'brand', href: '#/', style: { justifyContent: 'center', marginBottom: '16px' } }, h('i', {}, 'ا'), 'Emte7any'),
     h('form', { class: 'card', onsubmit: submit },
       h('h2', { class: 'center' }, mode === 'login' ? tr('Welcome back', 'أهلاً بيك') : tr('Teacher sign up', 'تسجيل مدرس جديد')),
@@ -123,7 +135,7 @@ function pendingScreen() {
   const p = S.profile; const rejected = p.approval === 'rejected'; const expired = p.approval === 'temp';
   const msg = encodeURIComponent('Hello, I signed up on Emte7any with the email ' + (p.email || '') + '. I paid the subscription, here is my receipt.');
   const wa = 'https://wa.me/' + ADMIN_WHATSAPP + '?text=' + msg;
-  return h('div', { class: 'login-box' },
+  return h('div', { class: 'login-box' }, bk('lb1'), bk('lb2', true),
     h('a', { class: 'brand', href: '#/', style: { justifyContent: 'center', marginBottom: '16px' } }, h('i', {}, 'ا'), 'Emte7any'),
     h('div', { class: 'card center' },
       h('h2', {}, rejected ? tr('Your request was declined', 'طلبك اترفض') : expired ? tr('Your trial ended', 'التجربة خلصت') : tr('Your account is waiting for activation', 'حسابك مستني التفعيل')),
