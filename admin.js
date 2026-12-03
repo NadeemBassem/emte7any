@@ -1,7 +1,7 @@
-import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, api, errText, statusText, ic } from './core.js?v=7';
+import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, api, errText, statusText, ic } from './core.js?v=8';
 
 const NAV = () => [['/a', tr('Overview', 'نظرة عامة')], ['/a/exams', tr('All exams', 'كل الامتحانات')], ['/a/activity', tr('Activity', 'النشاط')]];
-import { actionText } from './teacher.js?v=7';
+import { actionText } from './teacher.js?v=8';
 
 export async function view(hash, shell) {
   const page = (c) => { if (location.hash.replace(/^#/, '') !== hash) return; mount(shell(c, NAV())); };
