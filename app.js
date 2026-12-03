@@ -1,7 +1,7 @@
-import { sb, S, h, tr, setLang, applyLang, mount, toast, field, spinner, emailFor, errText, ic } from './core.js?v=5';
+import { sb, S, h, tr, setLang, applyLang, mount, toast, field, spinner, emailFor, errText, ic, api } from './core.js?v=6';
 
-import { SUPABASE_URL, SUPABASE_KEY, ADMIN_WHATSAPP, SUB_PRICE, SUB_PRICE_OLD, SUB_OFFER, INSTAPAY_HANDLE, INSTAPAY_LINK, VFCASH_LINK, VFCASH_NAME } from './config.js?v=5';
-import { QR_INSTAPAY, QR_VFCASH } from './qr.js?v=5';
+import { SUPABASE_URL, SUPABASE_KEY, ADMIN_WHATSAPP, SUB_PRICE, SUB_PRICE_OLD, SUB_OFFER, INSTAPAY_HANDLE, INSTAPAY_LINK, VFCASH_LINK, VFCASH_NAME } from './config.js?v=6';
+import { QR_INSTAPAY, QR_VFCASH } from './qr.js?v=6';
 const routes = {};
 export function route(pattern, fn) { routes[pattern] = fn; }
 export const go = (p) => { location.hash = p; };
@@ -93,10 +93,63 @@ function authForm(mode) {
       mode === 'signup' && field(tr('Phone number (WhatsApp)', 'رقم التليفون (واتساب)'), phone),
       field(mode === 'login' ? tr('Username or email', 'اسم المستخدم أو الإيميل') : tr('Email', 'الإيميل'), id),
       field(tr('Password', 'كلمة المرور'), pw), err, btn,
+      mode === 'login' && h('p', { class: 'center small' }, h('a', { href: '#/forgot' }, tr('Forgot your password?', 'نسيت كلمة المرور؟'))),
       h('p', { class: 'center small mut' }, mode === 'login'
         ? [tr('Teacher without an account? ', 'مدرس وملكش حساب؟ '), h('a', { href: '#/signup' }, tr('Sign up', 'سجّل'))]
         : [tr('Already registered? ', 'عندك حساب؟ '), h('a', { href: '#/login' }, tr('Log in', 'دخول'))]),
       mode === 'login' && h('p', { class: 'center small mut' }, tr('Students: use the username and password your teacher gave you.', 'الطلاب: استخدموا اليوزر والباسورد اللي المدرس إداهولكم.'))));
+}
+
+function forgotForm() {
+  const err = h('div', { class: 'small', style: { color: 'var(--bad)', minHeight: '20px' } });
+  const ok = h('div', { class: 'small', style: { color: 'var(--ok)', minHeight: '20px' } });
+  const em = h('input', { type: 'email', autocomplete: 'email', placeholder: 'email@example.com' });
+  const btn = h('button', { class: 'btn lg', style: { width: '100%', justifyContent: 'center' } }, tr('Send reset link', 'ابعت لينك إعادة التعيين'));
+  const submit = async (e) => {
+    e.preventDefault(); err.textContent = ''; ok.textContent = ''; btn.disabled = true;
+    try {
+      const email = em.value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error(tr('Enter a valid email', 'اكتب إيميل صحيح'));
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: 'https://nadeembassem.github.io/emte7any/' });
+      if (error) throw error;
+      ok.textContent = tr('If this email is registered, a reset link is on its way. Check your inbox (and spam).', 'لو الإيميل ده مسجل، لينك إعادة التعيين في الطريق. بص على الإيميل (والسبام).');
+    } catch (ex) { err.textContent = ex.message; }
+    btn.disabled = false;
+  };
+  return h('div', { class: 'login-box' }, bk('lb1'), bk('lb2', true),
+    h('a', { class: 'brand', href: '#/', style: { justifyContent: 'center', marginBottom: '16px' } }, h('i', {}, 'ا'), 'Emte7any'),
+    h('form', { class: 'card', onsubmit: submit },
+      h('h2', { class: 'center' }, tr('Reset your password', 'إعادة تعيين كلمة المرور')),
+      h('p', { class: 'small mut center' }, tr('Enter your teacher account email and we will send you a reset link.', 'اكتب إيميل حساب المدرس وهنبعتلك لينك تعيد بيه تعيين الباسورد.')),
+      field(tr('Email', 'الإيميل'), em), err, ok, btn,
+      h('p', { class: 'center small mut' }, h('a', { href: '#/login' }, tr('Back to log in', 'ارجع لتسجيل الدخول')))));
+}
+
+let recovering = false;
+function resetForm() {
+  const err = h('div', { class: 'small', style: { color: 'var(--bad)', minHeight: '20px' } });
+  const pw1 = h('input', { type: 'password', autocomplete: 'new-password' });
+  const pw2 = h('input', { type: 'password', autocomplete: 'new-password' });
+  const btn = h('button', { class: 'btn lg', style: { width: '100%', justifyContent: 'center' } }, tr('Set new password', 'احفظ الباسورد الجديدة'));
+  const submit = async (e) => {
+    e.preventDefault(); err.textContent = ''; btn.disabled = true;
+    try {
+      if (pw1.value.length < 6) throw new Error(tr('Password must be at least 6 characters', 'الباسورد لازم 6 حروف على الأقل'));
+      if (pw1.value !== pw2.value) throw new Error(tr('Passwords do not match', 'الباسوردين مش متطابقين'));
+      const { error } = await sb.auth.updateUser({ password: pw1.value });
+      if (error) throw error;
+      try { await api('record_password', { password: pw1.value }); }
+      catch (_) { toast(tr('Password changed, but it was not recorded for the admin. Please contact support.', 'الباسورد اتغيرت، بس متسجلتش عند الأدمن. كلم الدعم.'), 'bad'); }
+      toast(tr('Password updated. Log in with your new password.', 'الباسورد اتغيرت. سجل دخول بالباسورد الجديدة.'), 'ok');
+      await sb.auth.signOut(); S.profile = null; S.user = null; recovering = false; go('/login');
+    } catch (ex) { err.textContent = ex.message; btn.disabled = false; }
+  };
+  return h('div', { class: 'login-box' }, bk('lb1'), bk('lb2', true),
+    h('a', { class: 'brand', href: '#/', style: { justifyContent: 'center', marginBottom: '16px' } }, h('i', {}, 'ا'), 'Emte7any'),
+    h('form', { class: 'card', onsubmit: submit },
+      h('h2', { class: 'center' }, tr('Choose a new password', 'اختار باسورد جديدة')),
+      field(tr('New password', 'الباسورد الجديدة'), pw1),
+      field(tr('Confirm new password', 'تأكيد الباسورد الجديدة'), pw2), err, btn));
 }
 
 export async function loadProfile() {
@@ -109,9 +162,11 @@ export async function loadProfile() {
 
 export async function render() {
   const hash = location.hash.replace(/^#/, '') || '/';
+  if (recovering) return mount(resetForm());
   if (!S.profile) {
     if (hash === '/login') return mount(authForm('login'));
     if (hash === '/signup') return mount(authForm('signup'));
+    if (hash === '/forgot') return mount(forgotForm());
     return mount(landing());
   }
   if (!S.profile.active) { await sb.auth.signOut(); toast(tr('Account disabled', 'الحساب متوقف'), 'bad'); S.profile = null; return mount(authForm('login')); }
@@ -120,14 +175,17 @@ export async function render() {
   const base = role === 'admin' ? '/a' : role === 'teacher' ? '/t' : '/s';
   if (!hash.startsWith(base)) return go(base);
   mount(shell(spinner(), []));
-  const mod = await import(role === 'admin' ? './admin.js?v=5' : role === 'teacher' ? './teacher.js?v=5' : './student.js?v=5');
+  const mod = await import(role === 'admin' ? './admin.js?v=6' : role === 'teacher' ? './teacher.js?v=6' : './student.js?v=6');
   try { await mod.view(hash, shell); } catch (e) { console.error(e); mount(shell(h('div', { class: 'card' }, tr('Something went wrong: ', 'حصلت مشكلة: ') + errText(e)), [])); }
 }
 
 async function boot() { await loadProfile(); const hs = location.hash; if (S.profile && (hs === '' || hs === '#/' || hs === '#/login' || hs === '#/signup')) go(S.profile.role === 'admin' ? '/a' : S.profile.role === 'teacher' ? '/t' : '/s'); render(); }
 applyLang();
 window.addEventListener('hashchange', render);
-sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { S.profile = null; } });
+sb.auth.onAuthStateChange((ev) => {
+  if (ev === 'SIGNED_OUT') { S.profile = null; }
+  if (ev === 'PASSWORD_RECOVERY') { recovering = true; S.profile = null; go('/reset'); render(); }
+});
 boot();
 
 export const teacherOk = (p) => p.approval === 'approved' || (p.approval === 'temp' && p.approved_until && new Date(p.approved_until) > new Date());
