@@ -4,7 +4,7 @@ const NAV = () => [['/a', tr('Overview', 'نظرة عامة')], ['/a/exams', tr(
 import { actionText } from './teacher.js';
 
 export async function view(hash, shell) {
-  const page = (c) => mount(shell(c, NAV()));
+  const page = (c) => { if (location.hash.replace(/^#/, '') !== hash) return; mount(shell(c, NAV())); };
   const sec = hash.split('/')[2];
   if (sec === 'exams') return page(await allExams());
   if (sec === 'activity') return page(await activity());
