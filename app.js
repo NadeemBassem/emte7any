@@ -1,6 +1,7 @@
-import { sb, S, h, tr, setLang, applyLang, mount, toast, field, spinner, emailFor, errText } from './core.js';
+import { sb, S, h, tr, setLang, applyLang, mount, toast, field, spinner, emailFor, errText, ic } from './core.js';
 
-import { SUPABASE_URL, SUPABASE_KEY, ADMIN_WHATSAPP } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY, ADMIN_WHATSAPP, SUB_PRICE, SUB_PRICE_OLD, SUB_OFFER, INSTAPAY_HANDLE, INSTAPAY_LINK, VFCASH_LINK, VFCASH_NAME } from './config.js';
+import { QR_INSTAPAY, QR_VFCASH } from './qr.js';
 const routes = {};
 export function route(pattern, fn) { routes[pattern] = fn; }
 export const go = (p) => { location.hash = p; };
@@ -135,11 +136,25 @@ function pendingScreen() {
   const p = S.profile; const rejected = p.approval === 'rejected'; const expired = p.approval === 'temp';
   const msg = encodeURIComponent('Hello, I signed up on Emte7any with the email ' + (p.email || '') + '. I paid the subscription, here is my receipt.');
   const wa = 'https://wa.me/' + ADMIN_WHATSAPP + '?text=' + msg;
+  const priceRow = SUB_PRICE ? h('div', { class: 'price-box' },
+      SUB_PRICE_OLD ? h('span', { class: 'price-old' }, SUB_PRICE_OLD + tr(' EGP', ' جنيه')) : null,
+      h('span', { class: 'price-now' }, SUB_PRICE + tr(' EGP/month', ' جنيه/شهر')),
+      SUB_OFFER ? h('span', { class: 'tag g' }, tr('Limited-time offer', 'عرض لفترة محدودة')) : null) : null;
+  const payCard = (title, name, link, qr) => h('div', { class: 'pay-card' },
+    h('h4', {}, title), h('img', { class: 'pay-qr', src: qr, alt: title }),
+    h('div', { class: 'pay-handle' }, name),
+    h('a', { class: 'btn sec sm', href: link, target: '_blank', rel: 'noopener' }, tr('Open payment link', 'افتح لينك الدفع')));
+  const pay = h('div', { class: 'pay-block' },
+    priceRow,
+    h('p', { class: 'mut' }, tr('Pay with either method, then send the receipt on WhatsApp with your email: ', 'ادفع بأي طريقة من دول، وبعدين ابعت الإيصال على واتساب مع الإيميل بتاعك: ') + (p.email || '')),
+    h('div', { class: 'pay-grid' },
+      payCard(tr('InstaPay', 'إنستاباي'), INSTAPAY_HANDLE, INSTAPAY_LINK, QR_INSTAPAY),
+      payCard(tr('Vodafone Cash', 'فودافون كاش'), VFCASH_NAME, VFCASH_LINK, QR_VFCASH)));
   return h('div', { class: 'login-box' }, bk('lb1'), bk('lb2', true),
     h('a', { class: 'brand', href: '#/', style: { justifyContent: 'center', marginBottom: '16px' } }, h('i', {}, 'ا'), 'Emte7any'),
     h('div', { class: 'card center' },
       h('h2', {}, rejected ? tr('Your request was declined', 'طلبك اترفض') : expired ? tr('Your trial ended', 'التجربة خلصت') : tr('Your account is waiting for activation', 'حسابك مستني التفعيل')),
-      h('p', { class: 'mut' }, rejected ? tr('Contact us on WhatsApp if you think this is a mistake.', 'كلمنا على واتساب لو شايف إن ده غلط.') : tr('To activate your account, pay the subscription fee and send the payment receipt to us on WhatsApp together with your email: ', 'عشان نفعّل حسابك، ادفع قيمة الاشتراك وابعت إيصال الدفع على واتساب مع الإيميل بتاعك: ') + (p.email || '')),
+      rejected ? h('p', { class: 'mut' }, tr('Contact us on WhatsApp if you think this is a mistake.', 'كلمنا على واتساب لو شايف إن ده غلط.')) : pay,
       h('p', {}, h('a', { class: 'btn lg', href: wa, target: '_blank', rel: 'noopener' }, tr('Message us on WhatsApp', 'كلمنا على واتساب'))),
       h('p', { class: 'small mut' }, tr('Once we confirm your payment, press the button below.', 'أول ما نأكد الدفع، دوس الزرار ده.')),
       h('div', { class: 'row', style: { justifyContent: 'center' } },
