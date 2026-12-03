@@ -1,4 +1,4 @@
-import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, errText } from './core.js';
+import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, errText, ic } from './core.js';
 
 const NAV = () => [['/s', tr('My exams', 'امتحاناتي')]];
 
@@ -30,7 +30,7 @@ function resultView(r, back) {
     r.show_result ? h('div', { class: 'stat', dir: 'ltr', style: { fontSize: '56px' } }, `${r.score} / ${r.max}`) : h('p', {}, tr('Your answers were submitted. Your teacher will share the result.', 'إجاباتك اتسلّمت. المدرس هيعرّفك النتيجة.')),
     r.show_result && r.pending_review && h('p', { class: 'mut' }, tr('Essay questions are still being graded; your score may increase.', 'الأسئلة المقالية لسه بتتصحح؛ درجتك ممكن تزيد.')),
     h('a', { class: 'btn', href: '#/s' }, tr('Back to my exams', 'رجوع لامتحاناتي'))),
-    (r.review || []).map((x, i) => h('div', { class: 'q' }, h('b', {}, `${i + 1}. ${x.text}`), h('div', {}, tr('Your answer: ', 'إجابتك: '), h('b', {}, showA(x)), ' ', x.is_correct === true ? '✅' : x.is_correct === false ? '❌' : ''), h('div', { class: 'mut small' }, tr('Correct: ', 'الصحيح: ') + showK(x)), x.explanation && h('div', { class: 'small' }, '💡 ' + x.explanation), x.feedback && h('div', { class: 'small' }, '📝 ' + x.feedback))));
+    (r.review || []).map((x, i) => h('div', { class: 'q' }, h('b', {}, `${i + 1}. ${x.text}`), h('div', {}, tr('Your answer: ', 'إجابتك: '), h('b', {}, showA(x)), ' ', x.is_correct === true ? ic('check', 'sic-g') : x.is_correct === false ? ic('x', 'sic-r') : ''), h('div', { class: 'mut small' }, tr('Correct: ', 'الصحيح: ') + showK(x)), x.explanation && h('div', { class: 'small' }, [ic('bulb'), ' ' + x.explanation]), x.feedback && h('div', { class: 'small' }, [ic('note'), ' ' + x.feedback]))));
 }
 
 async function runExam(examId) {
@@ -86,7 +86,7 @@ function runner(root, d) {
   }
   const warn = (left) => {
     document.querySelector('.warn-ov')?.remove(); if (done) return;
-    const ov = h('div', { class: 'warn-ov' }, h('div', {}, h('h1', {}, '⚠ ' + tr('You left the exam', 'خرجت من الامتحان')), h('p', { style: { fontSize: '20px' } }, tr(`Violations: ${violations} of ${d.max_violations} allowed. One more beyond the limit submits your exam automatically.`, `المخالفات: ${violations} من ${d.max_violations} مسموح. أي مخالفة بعد الحد هتسلّم الامتحان تلقائي.`)),
+    const ov = h('div', { class: 'warn-ov' }, h('div', {}, h('h1', {}, [ic('warn'), ' ' + tr('You left the exam', 'خرجت من الامتحان')]), h('p', { style: { fontSize: '20px' } }, tr(`Violations: ${violations} of ${d.max_violations} allowed. One more beyond the limit submits your exam automatically.`, `المخالفات: ${violations} من ${d.max_violations} مسموح. أي مخالفة بعد الحد هتسلّم الامتحان تلقائي.`)),
       h('button', { class: 'btn lg', onclick: async () => { try { await document.documentElement.requestFullscreen?.(); } catch {} ov.remove(); warnShown = false; since = Date.now(); } }, tr('Return to exam', 'ارجع للامتحان'))));
     document.body.append(ov); warnShown = true;
   };
