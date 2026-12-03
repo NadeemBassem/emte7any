@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY, STUDENT_DOMAIN } from './config.js?v=5';
+import { SUPABASE_URL, SUPABASE_KEY, STUDENT_DOMAIN } from './config.js?v=6';
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 export const S = { user: null, profile: null, lang: localStorage.getItem('lang') || 'ar' };
 
