@@ -1,4 +1,4 @@
-import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, api, errText, statusText } from './core.js';
+import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, api, errText, statusText, ic } from './core.js';
 
 const NAV = () => [['/a', tr('Overview', 'نظرة عامة')], ['/a/exams', tr('All exams', 'كل الامتحانات')], ['/a/activity', tr('Activity', 'النشاط')]];
 import { actionText } from './teacher.js';
@@ -23,7 +23,7 @@ async function overview() {
     h('div', { class: 'card tbl', style: { marginTop: '16px' } }, h('h3', {}, tr('Teachers', 'المدرسين')), !o.teachers.length ? h('div', { class: 'empty' }, tr('No teachers yet', 'لسه مفيش مدرسين')) :
       h('table', {}, h('thead', {}, h('tr', {}, heads.map(([a, b]) => h('th', {}, tr(a, b))))), h('tbody', {}, o.teachers.map((t) => h('tr', {}, h('td', {}, h('b', {}, t.name || '-'), h('div', { class: 'small mut' }, t.email)), h('td', {}, h('b', {}, t.exams)), h('td', {}, t.published), h('td', {}, t.units), h('td', {}, t.lessons), h('td', {}, t.questions), h('td', {}, t.students), h('td', {}, t.attempts), h('td', {}, t.ai_questions),
         h('td', {}, h('input', { type: 'checkbox', checked: t.active, onchange: async (e) => { const { error } = await sb.from('profiles').update({ active: e.target.checked }).eq('id', t.id); if (error) { toast(error.message, 'bad'); e.target.checked = !e.target.checked; } else toast(tr('Updated', 'تم'), 'ok'); } })),
-        h('td', {}, h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete this teacher with ALL their data (students, exams, results)?', 'تحذف المدرس ده بكل بياناته (طلاب وامتحانات ونتائج)؟'))) { try { await api('delete_teacher', { teacher_id: t.id }); location.reload(); } catch (e) { toast(errText(e), 'bad'); } } } }, '🗑'))))))));
+        h('td', {}, h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete this teacher with ALL their data (students, exams, results)?', 'تحذف المدرس ده بكل بياناته (طلاب وامتحانات ونتائج)؟'))) { try { await api('delete_teacher', { teacher_id: t.id }); location.reload(); } catch (e) { toast(errText(e), 'bad'); } } } }, ic('trash')))))))));
 }
 
 async function allExams() {
