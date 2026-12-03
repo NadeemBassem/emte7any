@@ -1,5 +1,5 @@
-import { sb, S, h, tr, mount, toast, modal, confirmDlg, spinner, field, fmtDate, q, api, log, uid, errText, ic } from './core.js?v=7';
-import * as T2 from './teacher2.js?v=7';
+import { sb, S, h, tr, mount, toast, modal, confirmDlg, spinner, field, fmtDate, q, api, log, uid, errText, ic } from './core.js?v=8';
+import * as T2 from './teacher2.js?v=8';
 
 export const TYPES = { mcq: ['Multiple choice', 'اختيار من متعدد'], fill: ['Fill in the blank', 'أكمل'], tf: ['True / False', 'صح وخطأ'], essay: ['Essay', 'مقالي'] };
 export const typeName = (t) => tr(...TYPES[t]);
@@ -94,6 +94,7 @@ async function library() {
       h('div', { class: 'uh' }, h('b', { style: { fontSize: '18px' } }, `${ui + 1}. ${u.title}`), h('span', { class: 'tag' }, `${ls.length} ${tr('lessons', 'دروس')}`), h('span', { class: 'grow' }),
         upload({ unit_id: u.id }),
         h('button', { class: 'btn sm', onclick: async () => { const n = await askName(tr('New lesson', 'درس جديد')); if (n) { await q(sb.from('lessons').insert({ unit_id: u.id, title: n, position: ls.length })); log('lesson_created', { title: n }); reload(); } } }, '+ ' + tr('Lesson', 'درس')),
+        h('button', { class: 'btn ghost sm', onclick: async () => { const uq = await q(sb.from('questions').select('*').eq('unit_id', u.id).order('created_at')); if (!uq.length) return toast(tr('No questions in this unit yet', 'مفيش أسئلة في الوحدة دي لسه'), 'bad'); T2.printBank(uq, `${ui + 1}. ${u.title}`); } }, [ic('print'), ' ' + tr('Print bank', 'اطبع البنك')]),
         h('button', { class: 'btn ghost sm', onclick: () => move(units, u, -1) }, '↑'), h('button', { class: 'btn ghost sm', onclick: () => move(units, u, 1) }, '↓'),
         h('button', { class: 'btn ghost sm', onclick: async () => { const n = await askName(tr('Rename unit', 'تعديل اسم الوحدة'), u.title); if (n) { await q(sb.from('units').update({ title: n }).eq('id', u.id)); reload(); } } }, ic('pen')),
         h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete this unit with its lessons and files? Questions stay in the bank.', 'تحذف الوحدة بدروسها وملفاتها؟ الأسئلة هتفضل في البنك.'))) { const ds = docs.filter((d) => d.unit_id === u.id || ls.some((l) => l.id === d.lesson_id)); if (ds.length) await sb.storage.from('documents').remove(ds.map((d) => d.storage_path)); await q(sb.from('units').delete().eq('id', u.id)); reload(); } } }, ic('trash'))),
@@ -101,6 +102,7 @@ async function library() {
         docs.filter((d) => d.unit_id === u.id).length ? h('div', { class: 'row', style: { padding: '8px 0' } }, h('span', { class: 'mut small' }, tr('Unit files:', 'ملفات الوحدة:')), docs.filter((d) => d.unit_id === u.id).map(docChip)) : null,
         !ls.length ? h('div', { class: 'mut small', style: { padding: '8px 0' } }, tr('No lessons yet', 'مفيش دروس لسه')) : null,
         ls.map((l, li) => h('div', { class: 'lesson' }, h('b', {}, `${ui + 1}.${li + 1} ${l.title}`), docs.filter((d) => d.lesson_id === l.id).map(docChip), h('span', { class: 'grow' }), upload({ lesson_id: l.id }),
+          h('button', { class: 'btn ghost sm', onclick: async () => { const lq = await q(sb.from('questions').select('*').eq('lesson_id', l.id).order('created_at')); if (!lq.length) return toast(tr('No questions in this lesson yet', 'مفيش أسئلة في الدرس ده لسه'), 'bad'); T2.printBank(lq, `${ui + 1}.${li + 1} ${l.title}`); } }, ic('print')),
           h('button', { class: 'btn ghost sm', onclick: () => move(ls, l, -1) }, '↑'), h('button', { class: 'btn ghost sm', onclick: () => move(ls, l, 1) }, '↓'),
           h('button', { class: 'btn ghost sm', onclick: async () => { const n = await askName(tr('Rename lesson', 'تعديل اسم الدرس'), l.title); if (n) { await q(sb.from('lessons').update({ title: n }).eq('id', l.id)); reload(); } } }, ic('pen')),
           h('button', { class: 'btn ghost sm', onclick: async () => { if (await confirmDlg(tr('Delete this lesson and its files?', 'تحذف الدرس وملفاته؟'))) { const ds = docs.filter((d) => d.lesson_id === l.id); if (ds.length) await sb.storage.from('documents').remove(ds.map((d) => d.storage_path)); await q(sb.from('lessons').delete().eq('id', l.id)); reload(); } } }, ic('trash')))))));
@@ -216,14 +218,22 @@ async function bank() {
   fillL();
   const typeSel = h('select', { onchange: (e) => { F.type = e.target.value; draw(); } }, h('option', { value: '' }, tr('All types', 'كل الأنواع')), Object.keys(TYPES).map((k) => h('option', { value: k }, typeName(k))));
   const search = h('input', { type: 'text', placeholder: tr('Search...', 'بحث...'), oninput: (e) => { F.text = e.target.value; draw(); } });
+  const filtered = () => qs.filter((x) => (!F.unit || x.unit_id === F.unit) && (!F.lesson || x.lesson_id === F.lesson) && (!F.type || x.type === F.type) && (!F.text || x.text.includes(F.text) || (x.topic || '').includes(F.text)));
   const draw = () => {
-    const f = qs.filter((x) => (!F.unit || x.unit_id === F.unit) && (!F.lesson || x.lesson_id === F.lesson) && (!F.type || x.type === F.type) && (!F.text || x.text.includes(F.text) || (x.topic || '').includes(F.text)));
+    const f = filtered();
     list.replaceChildren(h('p', { class: 'mut' }, `${f.length} ${tr('questions', 'سؤال')}`), !f.length ? h('div', { class: 'card empty' }, tr('No questions. Generate from a PDF in Library or add one manually.', 'مفيش أسئلة. ولّد من PDF في المحتوى أو ضيف سؤال يدوي.')) : f.map((x) => h('div', { class: 'q' },
       h('div', { class: 'spread' }, h('div', { class: 'row' }, h('span', { class: 'tag' }, typeName(x.type)), x.topic && h('span', { class: 'tag gr' }, x.topic), h('span', { class: 'tag y' }, x.difficulty), x.lesson_id && h('span', { class: 'small mut' }, lessons.find((l) => l.id === x.lesson_id)?.title)),
         h('div', { class: 'row' }, h('button', { class: 'btn ghost sm', onclick: () => questionEditor(x, async (nx) => { await q(sb.from('questions').update(nx).eq('id', x.id)); Object.assign(x, nx); draw(); }, false, units, lessons) }, ic('pen')),
           h('button', { class: 'btn ghost sm', onclick: async () => { if (!(await confirmDlg(tr('Delete this question?', 'تحذف السؤال؟')))) return; const { error } = await sb.from('questions').delete().eq('id', x.id); if (error) return toast(tr('This question is used in an exam and cannot be deleted.', 'السؤال ده مستخدم في امتحان ومينفعش يتمسح.'), 'bad'); qs.splice(qs.indexOf(x), 1); draw(); } }, ic('trash')))), renderQ(x))));
   };
   draw();
-  return h('div', {}, h('div', { class: 'spread' }, h('h1', {}, tr('Question bank', 'بنك الأسئلة')), h('button', { class: 'btn', onclick: () => questionEditor(null, async (nx) => { await q(sb.from('questions').insert({ ...nx, status: 'approved' })); location.reload(); }, false, units, lessons) }, '+ ' + tr('Add question', 'سؤال جديد'))),
+  const bankTitle = () => {
+    const u = units.find((x) => x.id === F.unit); const l = lessons.find((x) => x.id === F.lesson);
+    return tr('Question bank', 'بنك الأسئلة') + (u ? ' \u2014 ' + u.title : '') + (l ? ' - ' + l.title : '') + (F.type ? ' (' + typeName(F.type) + ')' : '');
+  };
+  const printNow = () => { const f = filtered(); if (!f.length) return toast(tr('No questions to print', 'مفيش أسئلة تتطبع'), 'bad'); T2.printBank(f, bankTitle()); };
+  return h('div', {}, h('div', { class: 'spread' }, h('h1', {}, tr('Question bank', 'بنك الأسئلة')), h('div', { class: 'row' },
+    h('button', { class: 'btn ghost', onclick: printNow }, [ic('print'), ' ' + tr('Print these questions', 'اطبع الأسئلة دي')]),
+    h('button', { class: 'btn', onclick: () => questionEditor(null, async (nx) => { await q(sb.from('questions').insert({ ...nx, status: 'approved' })); location.reload(); }, false, units, lessons) }, '+ ' + tr('Add question', 'سؤال جديد')))),
     h('div', { class: 'card row' }, unitSel, lessonSel, typeSel, search), list);
 }
