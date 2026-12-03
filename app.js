@@ -1,7 +1,7 @@
-import { sb, S, h, tr, setLang, applyLang, mount, toast, field, spinner, emailFor, errText, ic, api } from './core.js?v=6';
+import { sb, S, h, tr, setLang, applyLang, mount, toast, field, spinner, emailFor, errText, ic, api } from './core.js?v=7';
 
-import { SUPABASE_URL, SUPABASE_KEY, ADMIN_WHATSAPP, SUB_PRICE, SUB_PRICE_OLD, SUB_OFFER, INSTAPAY_HANDLE, INSTAPAY_LINK, VFCASH_LINK, VFCASH_NAME } from './config.js?v=6';
-import { QR_INSTAPAY, QR_VFCASH } from './qr.js?v=6';
+import { SUPABASE_URL, SUPABASE_KEY, ADMIN_WHATSAPP, SUB_PRICE, SUB_PRICE_OLD, SUB_OFFER, INSTAPAY_HANDLE, INSTAPAY_LINK, VFCASH_LINK, VFCASH_NAME } from './config.js?v=7';
+import { QR_INSTAPAY, QR_VFCASH } from './qr.js?v=7';
 const routes = {};
 export function route(pattern, fn) { routes[pattern] = fn; }
 export const go = (p) => { location.hash = p; };
@@ -22,7 +22,7 @@ const BOOK_OPEN = '<svg viewBox="0 0 64 48" fill="none"><path d="M4 9C13 3 25 3 
 const BOOK_CLOSED = '<svg viewBox="0 0 48 60" fill="none"><rect x="7" y="2" width="34" height="56" rx="5" fill="currentColor"/><rect x="7" y="2" width="11" height="56" rx="5" fill="rgba(0,0,0,.2)"/><rect x="23" y="14" width="12" height="4" rx="2" fill="rgba(255,255,255,.55)"/><rect x="23" y="23" width="12" height="4" rx="2" fill="rgba(255,255,255,.35)"/></svg>';
 const bk = (cls, closed) => h('div', { class: 'bk ' + cls, html: closed ? BOOK_CLOSED : BOOK_OPEN });
 const ICONS = {
-  ai: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>', 'linear-gradient(135deg,#6366f1,#8b5cf6)'],
+  ai: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>', 'linear-gradient(135deg,#2563eb,#3b82f6)'],
   lock: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.4-2.9 8.4-7 9.8-4.1-1.4-7-5.4-7-9.8V5.8z"/><rect x="9.2" y="10.5" width="5.6" height="4.5" rx="1.2"/><path d="M10.4 10.5V9.2a1.6 1.6 0 0 1 3.2 0v1.3"/></svg>', 'linear-gradient(135deg,#0ea5e9,#2563eb)'],
   chart: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v15a1 1 0 0 0 1 1h15"/><path d="M8.5 16v-4.5M12.5 16V8.5M16.5 16v-3" stroke-width="2.4"/></svg>', 'linear-gradient(135deg,#10b981,#059669)'],
   layers: ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3.5 12.3L12 16.5l8.5-4.2"/><path d="M3.5 16.3L12 20.5l8.5-4.2"/></svg>', 'linear-gradient(135deg,#f59e0b,#f97316)'],
@@ -175,7 +175,7 @@ export async function render() {
   const base = role === 'admin' ? '/a' : role === 'teacher' ? '/t' : '/s';
   if (!hash.startsWith(base)) return go(base);
   mount(shell(spinner(), []));
-  const mod = await import(role === 'admin' ? './admin.js?v=6' : role === 'teacher' ? './teacher.js?v=6' : './student.js?v=6');
+  const mod = await import(role === 'admin' ? './admin.js?v=7' : role === 'teacher' ? './teacher.js?v=7' : './student.js?v=7');
   try { await mod.view(hash, shell); } catch (e) { console.error(e); mount(shell(h('div', { class: 'card' }, tr('Something went wrong: ', 'حصلت مشكلة: ') + errText(e)), [])); }
 }
 
