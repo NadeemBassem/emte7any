@@ -1,7 +1,7 @@
-import { sb, S, h, tr, setLang, applyLang, mount, toast, field, spinner, emailFor, errText, ic } from './core.js';
+import { sb, S, h, tr, setLang, applyLang, mount, toast, field, spinner, emailFor, errText, ic } from './core.js?v=4';
 
-import { SUPABASE_URL, SUPABASE_KEY, ADMIN_WHATSAPP, SUB_PRICE, SUB_PRICE_OLD, SUB_OFFER, INSTAPAY_HANDLE, INSTAPAY_LINK, VFCASH_LINK, VFCASH_NAME } from './config.js';
-import { QR_INSTAPAY, QR_VFCASH } from './qr.js';
+import { SUPABASE_URL, SUPABASE_KEY, ADMIN_WHATSAPP, SUB_PRICE, SUB_PRICE_OLD, SUB_OFFER, INSTAPAY_HANDLE, INSTAPAY_LINK, VFCASH_LINK, VFCASH_NAME } from './config.js?v=4';
+import { QR_INSTAPAY, QR_VFCASH } from './qr.js?v=4';
 const routes = {};
 export function route(pattern, fn) { routes[pattern] = fn; }
 export const go = (p) => { location.hash = p; };
@@ -120,7 +120,7 @@ export async function render() {
   const base = role === 'admin' ? '/a' : role === 'teacher' ? '/t' : '/s';
   if (!hash.startsWith(base)) return go(base);
   mount(shell(spinner(), []));
-  const mod = await import(role === 'admin' ? './admin.js' : role === 'teacher' ? './teacher.js' : './student.js');
+  const mod = await import(role === 'admin' ? './admin.js?v=4' : role === 'teacher' ? './teacher.js?v=4' : './student.js?v=4');
   try { await mod.view(hash, shell); } catch (e) { console.error(e); mount(shell(h('div', { class: 'card' }, tr('Something went wrong: ', 'حصلت مشكلة: ') + errText(e)), [])); }
 }
 
