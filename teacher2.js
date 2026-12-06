@@ -1,5 +1,5 @@
-import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, statusText, ic } from './core.js?v=10';
-import { typeName } from './teacher.js?v=10';
+import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, asText, statusText, ic } from './core.js?v=11';
+import { typeName } from './teacher.js?v=11';
 
 // ---------------- Exam list ----------------
 export async function examList() {
@@ -85,11 +85,11 @@ export async function printExam(examId) {
   const root = document.getElementById('print-root'); root.replaceChildren();
   const ind = { style: { margin: '2px 18px' } };
   const paper = (key) => h('div', {}, h('h1', {}, ex.title + (key ? tr(' (Answer key)', ' (نموذج الإجابة)') : '')), h('p', {}, tr('Name: ____________________   Date: ____________   Time: ', 'الاسم: ____________________   التاريخ: ____________   الزمن: ') + ex.duration_minutes + tr(' min', ' دقيقة')), ex.description && h('p', {}, ex.description),
-    eqs.map((r, i) => { const x = r.questions; return h('div', { class: 'pq' }, h('b', {}, `${i + 1}. ${x.text}`, ` (${r.points})`),
-      x.type === 'mcq' && x.options.map((o, j) => h('div', ind, (key && x.answer.correct.includes(j) ? '✔ ' : '○ ') + String.fromCharCode(65 + j) + '. ' + o)),
-      x.type === 'tf' && h('div', ind, key ? (String(x.answer.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('○ True   ○ False', '○ صح   ○ خطأ')),
-      x.type === 'fill' && (key ? h('div', ind, (x.answer.accepted || []).join(' / ')) : null),
-      x.type === 'essay' && (key ? h('div', ind, x.answer.model_answer) : [h('div', { class: 'line' }), h('div', { class: 'line' }), h('div', { class: 'line' })])); }));
+    eqs.map((r, i) => { const x = r.questions || {}; const ak = x.answer || {}; const cor = Array.isArray(ak.correct) ? ak.correct : []; return h('div', { class: 'pq' }, h('b', {}, `${i + 1}. ${asText(x.text)}`, ` (${r.points})`),
+      x.type === 'mcq' && (Array.isArray(x.options) ? x.options : []).map((o, j) => h('div', ind, (key && cor.includes(j) ? '✔ ' : '○ ') + String.fromCharCode(65 + j) + '. ' + asText(o))),
+      x.type === 'tf' && h('div', ind, key ? (String(ak.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('○ True   ○ False', '○ صح   ○ خطأ')),
+      x.type === 'fill' && (key ? h('div', ind, (Array.isArray(ak.accepted) ? ak.accepted : []).map(asText).join(' / ')) : null),
+      x.type === 'essay' && (key ? h('div', ind, asText(ak.model_answer)) : [h('div', { class: 'line' }), h('div', { class: 'line' }), h('div', { class: 'line' })])); }));
   root.append(paper(false)); const b = h('div', { class: 'pagebreak' }); b.append(paper(true)); root.append(b);
   setTimeout(() => window.print(), 200);
 }
@@ -100,11 +100,11 @@ export function printBank(list, title) {
   const ind = { style: { margin: '2px 18px' } };
   const head = (t) => h('div', {}, h('h1', {}, t), h('p', {}, tr('Questions: ', 'عدد الأسئلة: ') + list.length + '   \u00b7   ' + new Date().toLocaleDateString()));
   const paper = (key) => h('div', {}, head(title + (key ? tr(' (Answer key)', ' (نموذج الإجابة)') : '')),
-    list.map((x, i) => h('div', { class: 'pq' }, h('b', { dir: 'auto' }, `${i + 1}. ${x.text}`),
-      x.type === 'mcq' && (x.options || []).map((o, j) => h('div', { style: { margin: '2px 18px' } }, (key && (x.answer && x.answer.correct || []).includes(j) ? '\u2714 ' : '\u25cb ') + String.fromCharCode(65 + j) + '. ' + o)),
-      x.type === 'tf' && h('div', ind, key ? (String(x.answer && x.answer.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('\u25cb True   \u25cb False', '\u25cb صح   \u25cb خطأ')),
-      x.type === 'fill' && (key ? h('div', ind, (x.answer && x.answer.accepted || []).join(' / ')) : h('div', { class: 'line' })),
-      x.type === 'essay' && (key ? h('div', ind, (x.answer && x.answer.model_answer) || '') : [h('div', { class: 'line' }), h('div', { class: 'line' }), h('div', { class: 'line' })]))));
+    list.map((x, i) => { const ak = x.answer || {}; const cor = Array.isArray(ak.correct) ? ak.correct : []; return h('div', { class: 'pq' }, h('b', { dir: 'auto' }, `${i + 1}. ${asText(x.text)}`),
+      x.type === 'mcq' && (Array.isArray(x.options) ? x.options : []).map((o, j) => h('div', { style: { margin: '2px 18px' } }, (key && cor.includes(j) ? '\u2714 ' : '\u25cb ') + String.fromCharCode(65 + j) + '. ' + asText(o))),
+      x.type === 'tf' && h('div', ind, key ? (String(ak.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('\u25cb True   \u25cb False', '\u25cb صح   \u25cb خطأ')),
+      x.type === 'fill' && (key ? h('div', ind, (Array.isArray(ak.accepted) ? ak.accepted : []).map(asText).join(' / ')) : h('div', { class: 'line' })),
+      x.type === 'essay' && (key ? h('div', ind, asText(ak.model_answer)) : [h('div', { class: 'line' }), h('div', { class: 'line' }), h('div', { class: 'line' })])); }));
   root.append(paper(false)); const b = h('div', { class: 'pagebreak' }); b.append(paper(true)); root.append(b);
   setTimeout(() => window.print(), 200);
 }
@@ -163,8 +163,8 @@ export async function attemptReport(aid) {
   const hardTypes = Object.entries(types).filter(([, z]) => z.wrong).sort((p, r2) => r2[1].wrong / r2[1].n - p[1].wrong / p[1].n);
   const slow = rows.filter((o) => o.cls && o.an && o.an.time_ms > o.cls * 1.5 && o.an.time_ms > 20000);
   const tfT = (v) => (String(v) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ'));
-  const ans = (o) => { const v = o.an?.answer; if (!v) return tr('(no answer)', '(بدون إجابة)'); if (o.x.type === 'mcq') return (v.choice || []).map((i) => o.x.options[i]).join(', '); if (o.x.type === 'tf') return tfT(v.value); return v.text || ''; };
-  const key = (o) => o.x.type === 'mcq' ? o.x.answer.correct.map((i) => o.x.options[i]).join(', ') : o.x.type === 'tf' ? tfT(o.x.answer.correct) : o.x.type === 'fill' ? (o.x.answer.accepted || []).join(' / ') : (o.x.answer.model_answer || '');
+  const ans = (o) => { const v = o.an?.answer; if (!v) return tr('(no answer)', '(بدون إجابة)'); const opts = Array.isArray(o.x.options) ? o.x.options : []; if (o.x.type === 'mcq') return (Array.isArray(v.choice) ? v.choice : []).map((i) => asText(opts[i])).join(', '); if (o.x.type === 'tf') return tfT(v.value); return asText(v.text); };
+  const key = (o) => { const ak = o.x.answer || {}; const opts = Array.isArray(o.x.options) ? o.x.options : []; return o.x.type === 'mcq' ? (Array.isArray(ak.correct) ? ak.correct : []).map((i) => asText(opts[i])).join(', ') : o.x.type === 'tf' ? tfT(ak.correct) : o.x.type === 'fill' ? (Array.isArray(ak.accepted) ? ak.accepted : []).map(asText).join(' / ') : asText(ak.model_answer); };
   const gradeBox = (o) => { const inp = h('input', { type: 'number', min: 0, max: o.r.points, step: 0.5, value: o.an.score ?? '', style: { width: '80px' } }); const fb = h('input', { type: 'text', value: o.an.feedback || '', placeholder: tr('Feedback', 'ملاحظة') });
     return h('div', { class: 'row', style: { marginTop: '8px' } }, inp, '/ ' + o.r.points, fb, h('button', { class: 'btn sm', onclick: async () => { await q(sb.rpc('teacher_grade', { p_answer: o.an.id, p_score: +inp.value, p_feedback: fb.value })); toast(tr('Saved', 'تم'), 'ok'); location.reload(); } }, tr('Grade', 'تصحيح'))); };
   const done = a.status !== 'in_progress';
