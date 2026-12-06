@@ -1,5 +1,5 @@
-import { sb, S, h, tr, mount, toast, modal, confirmDlg, spinner, field, fmtDate, q, api, log, uid, errText, ic } from './core.js?v=10';
-import * as T2 from './teacher2.js?v=10';
+import { sb, S, h, tr, mount, toast, modal, confirmDlg, spinner, field, fmtDate, q, api, log, uid, errText, asText, ic } from './core.js?v=11';
+import * as T2 from './teacher2.js?v=11';
 
 export const TYPES = { mcq: ['Multiple choice', 'اختيار من متعدد'], fill: ['Fill in the blank', 'أكمل'], tf: ['True / False', 'صح وخطأ'], essay: ['Essay', 'مقالي'] };
 export const typeName = (t) => tr(...TYPES[t]);
@@ -155,24 +155,25 @@ function generateModal(doc, units, lessons) {
 
 export function renderQ(x) {
   const k = x.answer || {};
-  return h('div', {}, h('p', { dir: 'auto', style: { fontWeight: 600, margin: '8px 0' } }, x.text),
-    x.type === 'mcq' && x.options.map((o, i) => h('div', { class: 'opt' + ((k.correct || []).includes(i) ? ' good' : '') }, String.fromCharCode(65 + i) + '. ' + o)),
+  const cor = Array.isArray(k.correct) ? k.correct : [];
+  return h('div', {}, h('p', { dir: 'auto', style: { fontWeight: 600, margin: '8px 0' } }, asText(x.text)),
+    x.type === 'mcq' && (Array.isArray(x.options) ? x.options : []).map((o, i) => h('div', { class: 'opt' + (cor.includes(i) ? ' good' : '') }, String.fromCharCode(65 + i) + '. ' + asText(o))),
     x.type === 'tf' && h('div', { class: 'mut' }, tr('Answer: ', 'الإجابة: ') + (String(k.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ'))),
-    x.type === 'fill' && h('div', { class: 'mut' }, tr('Accepted: ', 'المقبول: ') + (k.accepted || []).join(' / ')),
-    x.type === 'essay' && h('div', { class: 'mut small' }, tr('Model answer: ', 'إجابة نموذجية: ') + (k.model_answer || '-')),
-    x.explanation && h('div', { class: 'small mut' }, [ic('bulb'), ' ' + x.explanation]));
+    x.type === 'fill' && h('div', { class: 'mut' }, tr('Accepted: ', 'المقبول: ') + (Array.isArray(k.accepted) ? k.accepted : []).map(asText).join(' / ')),
+    x.type === 'essay' && h('div', { class: 'mut small' }, tr('Model answer: ', 'إجابة نموذجية: ') + (asText(k.model_answer) || '-')),
+    x.explanation && h('div', { class: 'small mut' }, [ic('bulb'), ' ' + asText(x.explanation)]));
 }
 
 // question editor (add / edit). onSave(newFields)
 export function questionEditor(x, onSave, localOnly, units = [], lessons = []) {
   const cur = JSON.parse(JSON.stringify(x || { type: 'mcq', text: '', options: ['', '', '', ''], answer: { correct: [0] }, difficulty: 'medium' }));
   const typeSel = h('select', {}, Object.keys(TYPES).map((k) => h('option', { value: k, selected: k === cur.type }, typeName(k))));
-  const text = h('textarea', { value: cur.text || '' });
+  const text = h('textarea', { value: asText(cur.text) });
   const topic = h('input', { type: 'text', value: cur.topic || '' });
   const expl = h('input', { type: 'text', value: cur.explanation || '' });
   const diff = h('select', {}, ['easy', 'medium', 'hard'].map((v) => h('option', { value: v, selected: v === cur.difficulty }, v)));
   const box = h('div', {});
-  let opts = (cur.options || ['', '', '', '']).slice(), correct = new Set(cur.answer?.correct || []);
+  let opts = (Array.isArray(cur.options) && cur.options.length ? cur.options : ['', '', '', '']).map(asText).slice(), correct = new Set(Array.isArray(cur.answer?.correct) ? cur.answer.correct : []);
   let tfv = String(cur.answer?.correct) === 'true' ? 'true' : 'false';
   const fillIn = h('input', { type: 'text', value: (cur.answer?.accepted || []).join(' | '), placeholder: tr('Accepted answers, separated by |', 'الإجابات المقبولة، افصل بينهم بـ |') });
   const model = h('textarea', { value: cur.answer?.model_answer || '' });
