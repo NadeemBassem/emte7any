@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { SUPABASE_URL, SUPABASE_KEY, STUDENT_DOMAIN } from './config.js?v=10';
+import { SUPABASE_URL, SUPABASE_KEY, STUDENT_DOMAIN } from './config.js?v=11';
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 export const S = { user: null, profile: null, lang: localStorage.getItem('lang') || 'ar' };
 
@@ -105,6 +105,9 @@ export async function q(promise) {
 }
 export async function log(action, detail) { try { await sb.from('activity_log').insert({ action, detail }); } catch {} }
 export const emailFor = (id) => (id.includes('@') ? id.trim() : id.trim().toLowerCase() + '@' + STUDENT_DOMAIN);
+export const asText = (v) => (v == null ? '' : typeof v === 'object' ? (v.text ?? v.label ?? v.value ?? v.title ?? '') : String(v));
+const _genericErr = () => tr('Something went wrong. Try again.', 'حصلت مشكلة. جرب تاني.');
+const _errKey = (e) => { const k = e && typeof e === 'object' ? (e.message ?? e) : e; return typeof k === 'string' ? k : ''; };
 export const errText = (e) => ({
   quota: tr('AI free limit reached. Try again in a minute.', 'وصلنا لحد الاستخدام المجاني للـ AI. جرب بعد دقيقة.'),
   pdf_too_large: tr('PDF is too large. Use the PDF tool to split it.', 'الملف كبير. قسّمه بأداة تقسيم PDF.'),
@@ -119,7 +122,19 @@ export const errText = (e) => ({
   email_taken: tr('This email is already registered', 'الإيميل ده مسجل قبل كده'),
   register_failed: tr('Could not create the account. Try again.', 'معرفناش نعمل الحساب. جرب تاني.'),
   not_approved: tr('Your account is not activated yet', 'حسابك لسه متفعلش'),
-}[e?.message || e] || (e?.message || String(e)));
+  bad_counts: tr('Pick at least one question type with a count.', 'اختار نوع سؤال واحد على الأقل بعدد.'),
+  no_source: tr('Choose a file or paste text first.', 'اختار ملف أو الصق نص الأول.'),
+  doc_not_found: tr('This file was not found. Upload it again.', 'الملف مش موجود. ارفعه تاني.'),
+  download_failed: tr('Could not read the file. Upload it again.', 'معرفناش نقرأ الملف. ارفعه تاني.'),
+  empty_result: tr('The AI could not write questions from this material. Try other pages.', 'الـ AI معرفش يكتب أسئلة من المادة دي. جرب صفحات تانية.'),
+  bad_response: tr('Bad response from the server. Try again.', 'رد غير صالح من السيرفر. جرب تاني.'),
+  server_error: tr('The server had a problem. Try again.', 'السيرفر فيه مشكلة. جرب تاني.'),
+  inactive: tr('This account is deactivated.', 'الحساب ده موقوف.'),
+  unauthorized: tr('Please log in again.', 'سجل دخول تاني.'),
+  forbidden: tr('You are not allowed to do this.', 'مش مسموحلك تعمل ده.'),
+  not_found: tr('Not found.', 'مش موجود.'),
+  bad_action: tr('Something went wrong. Try again.', 'حصلت مشكلة. جرب تاني.'),
+}[_errKey(e)] || (/^[a-z0-9_]{1,40}$/.test(_errKey(e)) || !_errKey(e) ? _genericErr() : _errKey(e)));
 const _rc = Element.prototype.replaceChildren;
 Element.prototype.replaceChildren = function (...a) { return _rc.apply(this, a.flat(Infinity).filter((x) => x != null && x !== false)); };
 
