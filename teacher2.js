@@ -1,5 +1,5 @@
-import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, asText, statusText, ic } from './core.js?v=14';
-import { typeName } from './teacher.js?v=14';
+import { sb, S, h, tr, toast, confirmDlg, field, fmtSec, pct, q, api, log, uid, errText, asText, statusText, ic } from './core.js?v=15';
+import { typeName } from './teacher.js?v=15';
 
 const qdir = (t) => /[\u0600-\u06FF]/.test(String(t || '')) ? 'rtl' : 'ltr';
 
@@ -88,7 +88,7 @@ export async function printExam(examId) {
   const ind = { style: { margin: '2px 18px' }, dir: 'auto' };
   const paper = (key) => h('div', {}, h('h1', { dir: 'auto' }, ex.title + (key ? tr(' (Answer key)', ' (نموذج الإجابة)') : '')), h('p', { dir: 'auto' }, tr('Name: ____________________   Date: ____________   Time: ', 'الاسم: ____________________   التاريخ: ____________   الزمن: ') + ex.duration_minutes + tr(' min', ' دقيقة')), ex.description && h('p', { dir: 'auto' }, ex.description),
     eqs.map((r, i) => { const x = r.questions || {}; const ak = x.answer || {}; const cor = Array.isArray(ak.correct) ? ak.correct : []; return h('div', { class: 'pq', dir: qdir(x.text) }, h('b', { dir: 'auto' }, `${i + 1}. ${asText(x.text)}`, ` (${r.points})`),
-      x.type === 'mcq' && (Array.isArray(x.options) ? x.options : []).map((o, j) => h('div', ind, (key && cor.includes(j) ? '✔ ' : '○ ') + String.fromCharCode(65 + j) + '. ' + asText(o))),
+      x.type === 'mcq' && (Array.isArray(x.options) ? x.options : []).map((o, j) => h('div', { style: { margin: '2px 18px' }, dir: qdir(o) }, (key && cor.includes(j) ? '✔ ' : '○ ') + String.fromCharCode(65 + j) + '. ' + asText(o))),
       x.type === 'tf' && h('div', ind, key ? (String(ak.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('○ True   ○ False', '○ صح   ○ خطأ')),
       x.type === 'fill' && (key ? h('div', ind, (Array.isArray(ak.accepted) ? ak.accepted : []).map(asText).join(' / ')) : null),
       x.type === 'essay' && (key ? h('div', ind, asText(ak.model_answer)) : [h('div', { class: 'line' }), h('div', { class: 'line' }), h('div', { class: 'line' })])); }));
@@ -103,7 +103,7 @@ export function printBank(list, title) {
   const head = (t) => h('div', {}, h('h1', { dir: 'auto' }, t), h('p', { dir: 'auto' }, tr('Questions: ', 'عدد الأسئلة: ') + list.length + '   \u00b7   ' + new Date().toLocaleDateString()));
   const paper = (key) => h('div', {}, head(title + (key ? tr(' (Answer key)', ' (نموذج الإجابة)') : '')),
     list.map((x, i) => { const ak = x.answer || {}; const cor = Array.isArray(ak.correct) ? ak.correct : []; return h('div', { class: 'pq', dir: qdir(x.text) }, h('b', { dir: 'auto' }, `${i + 1}. ${asText(x.text)}`),
-      x.type === 'mcq' && (Array.isArray(x.options) ? x.options : []).map((o, j) => h('div', { style: { margin: '2px 18px' } }, (key && cor.includes(j) ? '\u2714 ' : '\u25cb ') + String.fromCharCode(65 + j) + '. ' + asText(o))),
+      x.type === 'mcq' && (Array.isArray(x.options) ? x.options : []).map((o, j) => h('div', { style: { margin: '2px 18px' }, dir: qdir(o) }, (key && cor.includes(j) ? '\u2714 ' : '\u25cb ') + String.fromCharCode(65 + j) + '. ' + asText(o))),
       x.type === 'tf' && h('div', ind, key ? (String(ak.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('\u25cb True   \u25cb False', '\u25cb صح   \u25cb خطأ')),
       x.type === 'fill' && (key ? h('div', ind, (Array.isArray(ak.accepted) ? ak.accepted : []).map(asText).join(' / ')) : h('div', { class: 'line' })),
       x.type === 'essay' && (key ? h('div', ind, asText(ak.model_answer)) : [h('div', { class: 'line' }), h('div', { class: 'line' }), h('div', { class: 'line' })])); }));
