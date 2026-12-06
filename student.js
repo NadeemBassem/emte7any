@@ -1,4 +1,4 @@
-import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, errText, asText, ic } from './core.js?v=12';
+import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, errText, asText, ic } from './core.js?v=13';
 
 const NAV = () => [['/s', tr('My exams', 'امتحاناتي')]];
 
