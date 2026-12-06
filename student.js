@@ -1,4 +1,4 @@
-import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, errText, ic } from './core.js?v=10';
+import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, errText, asText, ic } from './core.js?v=11';
 
 const NAV = () => [['/s', tr('My exams', 'امتحاناتي')]];
 
@@ -23,8 +23,8 @@ export async function view(hash, shell) {
 
 function resultView(r, back) {
   const tfT = (v) => (String(v) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ'));
-  const showA = (x) => { const v = x.answer; if (!v) return tr('(no answer)', '(بدون إجابة)'); if (x.type === 'mcq') return (v.choice || []).map((i) => x.options[i]).join(', '); if (x.type === 'tf') return tfT(v.value); return v.text || ''; };
-  const showK = (x) => x.type === 'mcq' ? x.key.correct.map((i) => x.options[i]).join(', ') : x.type === 'tf' ? tfT(x.key.correct) : x.type === 'fill' ? (x.key.accepted || []).join(' / ') : (x.key.model_answer || '');
+  const showA = (x) => { const v = x.answer; if (!v) return tr('(no answer)', '(بدون إجابة)'); const opts = Array.isArray(x.options) ? x.options : []; if (x.type === 'mcq') return (Array.isArray(v.choice) ? v.choice : []).map((i) => asText(opts[i])).join(', '); if (x.type === 'tf') return tfT(v.value); return asText(v.text); };
+  const showK = (x) => { const kk = x.key || {}; const opts = Array.isArray(x.options) ? x.options : []; return x.type === 'mcq' ? (Array.isArray(kk.correct) ? kk.correct : []).map((i) => asText(opts[i])).join(', ') : x.type === 'tf' ? tfT(kk.correct) : x.type === 'fill' ? (Array.isArray(kk.accepted) ? kk.accepted : []).map(asText).join(' / ') : asText(kk.model_answer); };
   return h('div', {}, h('div', { class: 'card center' }, h('h1', {}, r.title),
     r.status === 'auto_submitted' && h('p', { class: 'tag r' }, tr('The exam was submitted automatically (time ended or you left the exam too many times).', 'الامتحان اتسلّم تلقائي (الوقت خلص أو خرجت من الامتحان مرات كتير).')),
     r.show_result ? h('div', { class: 'stat', dir: 'ltr', style: { fontSize: '56px' } }, `${r.score} / ${r.max}`) : h('p', {}, tr('Your answers were submitted. Your teacher will share the result.', 'إجاباتك اتسلّمت. المدرس هيعرّفك النتيجة.')),
@@ -69,7 +69,7 @@ function runner(root, d) {
   const draw = () => {
     const x = qs[cur]; let inp;
     const set = (v) => { ans[x.id] = v; dirty.add(x.id); drawPal(); };
-    if (x.type === 'mcq') { inp = h('div', {}, x.options.map((o, i) => { const on = ans[x.id]?.choice?.includes(i); return h('div', { class: 'opt' + (on ? ' on' : ''), onclick: () => { set({ choice: [i] }); draw(); } }, h('span', {}, String.fromCharCode(65 + i) + '.'), h('span', {}, o)); })); }
+    if (x.type === 'mcq') { inp = h('div', {}, (Array.isArray(x.options) ? x.options : []).map((o, i) => { const on = ans[x.id]?.choice?.includes(i); return h('div', { class: 'opt' + (on ? ' on' : ''), onclick: () => { set({ choice: [i] }); draw(); } }, h('span', {}, String.fromCharCode(65 + i) + '.'), h('span', {}, asText(o))); })); }
     else if (x.type === 'tf') { inp = h('div', {}, [['true', tr('True', 'صح')], ['false', tr('False', 'خطأ')]].map(([v, l]) => h('div', { class: 'opt' + (ans[x.id]?.value === v ? ' on' : ''), onclick: () => { set({ value: v }); draw(); } }, l))); }
     else { const t = x.type === 'essay' ? h('textarea', { style: { minHeight: '180px' }, value: ans[x.id]?.text || '', oninput: (e) => set({ text: e.target.value }) }) : h('input', { type: 'text', value: ans[x.id]?.text || '', oninput: (e) => set({ text: e.target.value }) }); t.setAttribute('autocomplete', 'off'); inp = t; }
     const nav = async (n) => { await saveCur(); cur = n; since = Date.now(); draw(); };
