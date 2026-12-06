@@ -85,7 +85,7 @@ export async function printExam(examId) {
   const root = document.getElementById('print-root'); root.replaceChildren();
   const ind = { style: { margin: '2px 18px' }, dir: 'auto' };
   const paper = (key) => h('div', {}, h('h1', { dir: 'auto' }, ex.title + (key ? tr(' (Answer key)', ' (نموذج الإجابة)') : '')), h('p', { dir: 'auto' }, tr('Name: ____________________   Date: ____________   Time: ', 'الاسم: ____________________   التاريخ: ____________   الزمن: ') + ex.duration_minutes + tr(' min', ' دقيقة')), ex.description && h('p', { dir: 'auto' }, ex.description),
-    eqs.map((r, i) => { const x = r.questions || {}; const ak = x.answer || {}; const cor = Array.isArray(ak.correct) ? ak.correct : []; return h('div', { class: 'pq' }, h('b', { dir: 'auto' }, `${i + 1}. ${asText(x.text)}`, ` (${r.points})`),
+    eqs.map((r, i) => { const x = r.questions || {}; const ak = x.answer || {}; const cor = Array.isArray(ak.correct) ? ak.correct : []; return h('div', { class: 'pq', dir: 'auto' }, h('b', { dir: 'auto' }, `${i + 1}. ${asText(x.text)}`, ` (${r.points})`),
       x.type === 'mcq' && (Array.isArray(x.options) ? x.options : []).map((o, j) => h('div', ind, (key && cor.includes(j) ? '✔ ' : '○ ') + String.fromCharCode(65 + j) + '. ' + asText(o))),
       x.type === 'tf' && h('div', ind, key ? (String(ak.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('○ True   ○ False', '○ صح   ○ خطأ')),
       x.type === 'fill' && (key ? h('div', ind, (Array.isArray(ak.accepted) ? ak.accepted : []).map(asText).join(' / ')) : null),
@@ -100,7 +100,7 @@ export function printBank(list, title) {
   const ind = { style: { margin: '2px 18px' }, dir: 'auto' };
   const head = (t) => h('div', {}, h('h1', { dir: 'auto' }, t), h('p', { dir: 'auto' }, tr('Questions: ', 'عدد الأسئلة: ') + list.length + '   \u00b7   ' + new Date().toLocaleDateString()));
   const paper = (key) => h('div', {}, head(title + (key ? tr(' (Answer key)', ' (نموذج الإجابة)') : '')),
-    list.map((x, i) => { const ak = x.answer || {}; const cor = Array.isArray(ak.correct) ? ak.correct : []; return h('div', { class: 'pq' }, h('b', { dir: 'auto' }, `${i + 1}. ${asText(x.text)}`),
+    list.map((x, i) => { const ak = x.answer || {}; const cor = Array.isArray(ak.correct) ? ak.correct : []; return h('div', { class: 'pq', dir: 'auto' }, h('b', { dir: 'auto' }, `${i + 1}. ${asText(x.text)}`),
       x.type === 'mcq' && (Array.isArray(x.options) ? x.options : []).map((o, j) => h('div', { style: { margin: '2px 18px' } }, (key && cor.includes(j) ? '\u2714 ' : '\u25cb ') + String.fromCharCode(65 + j) + '. ' + asText(o))),
       x.type === 'tf' && h('div', ind, key ? (String(ak.correct) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ')) : tr('\u25cb True   \u25cb False', '\u25cb صح   \u25cb خطأ')),
       x.type === 'fill' && (key ? h('div', ind, (Array.isArray(ak.accepted) ? ak.accepted : []).map(asText).join(' / ')) : h('div', { class: 'line' })),
@@ -176,7 +176,7 @@ export async function attemptReport(aid) {
       hardTypes.length ? h('p', {}, tr('Hardest question types for this student: ', 'أنواع الأسئلة الصعبة على الطالب: ') + hardTypes.map(([k, z]) => `${typeName(k)} (${z.wrong}/${z.n})`).join('، ')) : null,
       slow.length ? h('p', {}, [ic('clock'), ' ' + tr('Took much longer than the class on: ', 'أخد وقت أطول بكتير من الفصل في: ') + slow.map((o) => `"${o.x.text.slice(0, 40)}" (${fmtSec(o.an.time_ms)} ${tr('vs', 'مقابل')} ${fmtSec(o.cls)})`).join('، ')]) : null,
       viol.length ? h('p', {}, [ic('door'), ' ' + tr('Left exam events: ', 'خروج من الامتحان: ') + viol.map((v) => `${v.kind} ${new Date(v.at).toLocaleTimeString()}`).join(' · ')]) : null),
-    rows.map((o, i) => h('div', { class: 'q' }, h('div', { class: 'spread' }, h('div', { class: 'row' }, h('b', {}, i + 1 + '.'), h('span', { class: 'tag' }, typeName(o.x.type)), o.x.topic && h('span', { class: 'tag gr' }, o.x.topic)),
+    rows.map((o, i) => h('div', { class: 'q', dir: 'auto' }, h('div', { class: 'spread' }, h('div', { class: 'row' }, h('b', {}, i + 1 + '.'), h('span', { class: 'tag' }, typeName(o.x.type)), o.x.topic && h('span', { class: 'tag gr' }, o.x.topic)),
       h('div', { class: 'row' }, h('span', { class: 'small mut' }, [ic('clock'), ' ' + fmtSec(o.an?.time_ms) + (o.cls ? ` (${tr('class', 'الفصل')} ${fmtSec(o.cls)})` : '')]), o.an?.graded ? h('span', { class: 'tag ' + (o.an.is_correct ? 'g' : 'r') }, `${o.an.score}/${o.r.points}`) : h('span', { class: 'tag y' }, tr('Needs grading', 'محتاج تصحيح')))),
       h('p', { style: { fontWeight: 600 }, dir: 'auto' }, o.x.text), h('div', {}, tr('Student answer: ', 'إجابة الطالب: '), h('b', { dir: 'auto' }, ans(o))), h('div', { class: 'mut small' }, tr('Correct: ', 'الصحيح: '), h('span', { dir: 'auto' }, key(o))), o.x.type === 'essay' && o.an && done ? gradeBox(o) : null)));
 }
