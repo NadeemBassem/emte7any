@@ -1,5 +1,5 @@
-import { sb, S, h, tr, mount, toast, modal, confirmDlg, spinner, field, fmtDate, q, api, log, uid, errText, asText, ic } from './core.js?v=13';
-import * as T2 from './teacher2.js?v=13';
+import { sb, S, h, tr, mount, toast, modal, confirmDlg, spinner, field, fmtDate, q, api, log, uid, errText, asText, ic } from './core.js?v=14';
+import * as T2 from './teacher2.js?v=14';
 
 export const TYPES = { mcq: ['Multiple choice', 'اختيار من متعدد'], fill: ['Fill in the blank', 'أكمل'], tf: ['True / False', 'صح وخطأ'], essay: ['Essay', 'مقالي'] };
 export const typeName = (t) => tr(...TYPES[t]);
