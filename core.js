@@ -134,7 +134,7 @@ export const errText = (e) => ({
   forbidden: tr('You are not allowed to do this.', 'مش مسموحلك تعمل ده.'),
   not_found: tr('Not found.', 'مش موجود.'),
   bad_action: tr('Something went wrong. Try again.', 'حصلت مشكلة. جرب تاني.'),
-}[_errKey(e)] || (/^[a-z0-9_]{1,40}$/.test(_errKey(e)) || !_errKey(e) ? _genericErr() : _errKey(e)));
+}[_errKey(e)] || (/^[a-z0-9_]{1,40}$/.test(_errKey(e)) || !_errKey(e) || _errKey(e).includes('[object ') ? _genericErr() : _errKey(e)));
 const _rc = Element.prototype.replaceChildren;
 Element.prototype.replaceChildren = function (...a) { return _rc.apply(this, a.flat(Infinity).filter((x) => x != null && x !== false)); };
 
