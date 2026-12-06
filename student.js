@@ -1,4 +1,4 @@
-import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, errText, asText, ic } from './core.js?v=13';
+import { sb, S, h, tr, mount, toast, confirmDlg, fmtDate, q, errText, asText, ic } from './core.js?v=14';
 
 const NAV = () => [['/s', tr('My exams', 'امتحاناتي')]];
 
@@ -21,6 +21,8 @@ export async function view(hash, shell) {
   mount(shell(h('div', {}, h('h1', {}, tr('My exams', 'امتحاناتي')), exams.length ? exams.map(card) : h('div', { class: 'card empty' }, tr('No exams for you right now.', 'مفيش امتحانات ليك دلوقتي.'))), NAV()));
 }
 
+const qdir = (t) => /[\u0600-\u06FF]/.test(String(t || '')) ? 'rtl' : 'ltr';
+
 function resultView(r, back) {
   const tfT = (v) => (String(v) === 'true' ? tr('True', 'صح') : tr('False', 'خطأ'));
   const showA = (x) => { const v = x.answer; if (!v) return tr('(no answer)', '(بدون إجابة)'); const opts = Array.isArray(x.options) ? x.options : []; if (x.type === 'mcq') return (Array.isArray(v.choice) ? v.choice : []).map((i) => asText(opts[i])).join(', '); if (x.type === 'tf') return tfT(v.value); return asText(v.text); };
@@ -30,7 +32,7 @@ function resultView(r, back) {
     r.show_result ? h('div', { class: 'stat', dir: 'ltr', style: { fontSize: '56px' } }, `${r.score} / ${r.max}`) : h('p', {}, tr('Your answers were submitted. Your teacher will share the result.', 'إجاباتك اتسلّمت. المدرس هيعرّفك النتيجة.')),
     r.show_result && r.pending_review && h('p', { class: 'mut' }, tr('Essay questions are still being graded; your score may increase.', 'الأسئلة المقالية لسه بتتصحح؛ درجتك ممكن تزيد.')),
     h('a', { class: 'btn', href: '#/s' }, tr('Back to my exams', 'رجوع لامتحاناتي'))),
-    (r.review || []).map((x, i) => h('div', { class: 'q', dir: 'auto' }, h('b', { dir: 'auto' }, `${i + 1}. ${x.text}`), h('div', {}, tr('Your answer: ', 'إجابتك: '), h('b', { dir: 'auto' }, showA(x)), ' ', x.is_correct === true ? ic('check', 'sic-g') : x.is_correct === false ? ic('x', 'sic-r') : ''), h('div', { class: 'mut small' }, tr('Correct: ', 'الصحيح: '), h('span', { dir: 'auto' }, showK(x))), x.explanation && h('div', { class: 'small', dir: 'auto' }, [ic('bulb'), ' ' + x.explanation]), x.feedback && h('div', { class: 'small', dir: 'auto' }, [ic('note'), ' ' + x.feedback]))));
+    (r.review || []).map((x, i) => h('div', { class: 'q', dir: qdir(x.text) }, h('b', { dir: 'auto' }, `${i + 1}. ${x.text}`), h('div', {}, tr('Your answer: ', 'إجابتك: '), h('b', { dir: 'auto' }, showA(x)), ' ', x.is_correct === true ? ic('check', 'sic-g') : x.is_correct === false ? ic('x', 'sic-r') : ''), h('div', { class: 'mut small' }, tr('Correct: ', 'الصحيح: '), h('span', { dir: 'auto' }, showK(x))), x.explanation && h('div', { class: 'small', dir: 'auto' }, [ic('bulb'), ' ' + x.explanation]), x.feedback && h('div', { class: 'small', dir: 'auto' }, [ic('note'), ' ' + x.feedback]))));
 }
 
 async function runExam(examId) {
