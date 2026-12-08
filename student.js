@@ -16,7 +16,7 @@ export async function view(hash, shell) {
     else if (early) act = h('span', { class: 'tag y' }, tr('Opens ', 'يفتح ') + fmtDate(e.start_at));
     else if (ended) act = h('span', { class: 'tag r' }, tr('Ended', 'انتهى'));
     else act = h('a', { class: 'btn', href: `#/s/exam/${e.id}` }, a ? tr('Continue', 'كمّل') : tr('Start', 'ابدأ'));
-    return h('div', { class: 'card spread' }, h('div', {}, h('h3', { style: { margin: 0 } }, e.title), h('div', { class: 'mut small' }, `${e.duration_minutes} ${tr('min', 'دقيقة')}${e.end_at ? ' · ' + tr('closes ', 'يقفل ') + fmtDate(e.end_at) : ''}`)), act);
+    return h('div', { class: 'card spread' }, h('div', {}, h('h3', { dir: qdir(e.title), style: { margin: 0 } }, e.title), h('div', { class: 'mut small' }, `${e.duration_minutes} ${tr('min', 'دقيقة')}${e.end_at ? ' · ' + tr('closes ', 'يقفل ') + fmtDate(e.end_at) : ''}`)), act);
   };
   mount(shell(h('div', {}, h('h1', {}, tr('My exams', 'امتحاناتي')), exams.length ? exams.map(card) : h('div', { class: 'card empty' }, tr('No exams for you right now.', 'مفيش امتحانات ليك دلوقتي.'))), NAV()));
 }
@@ -43,7 +43,7 @@ async function runExam(examId) {
   if (prev && prev.status !== 'in_progress') { const r = await q(sb.rpc('my_result', { p_attempt: prev.id })); return root.replaceChildren(h('div', { class: 'container page' }, resultView(r))); }
   const ex = await q(sb.from('exams').select('title,description,duration_minutes,max_violations').eq('id', examId).single());
   const startBtn = h('button', { class: 'btn ok lg' }, tr('Start exam (full screen)', 'ابدأ الامتحان (شاشة كاملة)'));
-  root.replaceChildren(h('div', { class: 'container page' }, h('div', { class: 'card', style: { maxWidth: '640px', margin: '30px auto' } }, h('h1', {}, ex.title), ex.description && h('p', {}, ex.description),
+  root.replaceChildren(h('div', { class: 'container page' }, h('div', { class: 'card', style: { maxWidth: '640px', margin: '30px auto' } }, h('h1', { dir: qdir(ex.title) }, ex.title), ex.description && h('p', { dir: qdir(ex.description) }, ex.description),
     h('ul', {}, h('li', {}, `${tr('Time limit', 'مدة الامتحان')}: ${ex.duration_minutes} ${tr('minutes', 'دقيقة')}`), h('li', {}, tr('You have ONE attempt only.', 'معاك محاولة واحدة بس.')), h('li', {}, tr('The exam opens in full screen. Leaving it, switching tabs or closing the browser counts as a violation.', 'الامتحان بيفتح شاشة كاملة. الخروج منها أو تغيير التبويب أو قفل المتصفح بيتحسب مخالفة.')),
       h('li', {}, `${tr('Allowed violations', 'المخالفات المسموحة')}: ${ex.max_violations}. ${tr('After that the exam is submitted automatically.', 'بعدها الامتحان بيتسلّم تلقائي.')}`), h('li', {}, tr('Use the Submit button at the bottom when you finish.', 'استخدم زرار التسليم اللي تحت لما تخلص.'))),
     startBtn)));
