@@ -71,11 +71,11 @@ function runner(root, d) {
   const draw = () => {
     const x = qs[cur]; let inp;
     const set = (v) => { ans[x.id] = v; dirty.add(x.id); drawPal(); };
-    if (x.type === 'mcq') { inp = h('div', {}, (Array.isArray(x.options) ? x.options : []).map((o, i) => { const on = ans[x.id]?.choice?.includes(i); return h('div', { class: 'opt' + (on ? ' on' : ''), onclick: () => { set({ choice: [i] }); draw(); } }, h('span', {}, String.fromCharCode(65 + i) + '.'), h('span', {}, asText(o))); })); }
+    if (x.type === 'mcq') { inp = h('div', {}, (Array.isArray(x.options) ? x.options : []).map((o, i) => { const on = ans[x.id]?.choice?.includes(i); return h('div', { class: 'opt' + (on ? ' on' : ''), dir: qdir(asText(o)), onclick: () => { set({ choice: [i] }); draw(); } }, h('span', {}, String.fromCharCode(65 + i) + '.'), h('span', {}, asText(o))); })); }
     else if (x.type === 'tf') { inp = h('div', {}, [['true', tr('True', 'صح')], ['false', tr('False', 'خطأ')]].map(([v, l]) => h('div', { class: 'opt' + (ans[x.id]?.value === v ? ' on' : ''), onclick: () => { set({ value: v }); draw(); } }, l))); }
-    else { const t = x.type === 'essay' ? h('textarea', { style: { minHeight: '180px' }, value: ans[x.id]?.text || '', oninput: (e) => set({ text: e.target.value }) }) : h('input', { type: 'text', value: ans[x.id]?.text || '', oninput: (e) => set({ text: e.target.value }) }); t.setAttribute('autocomplete', 'off'); inp = t; }
+    else { const t = x.type === 'essay' ? h('textarea', { dir: 'auto', style: { minHeight: '180px' }, value: ans[x.id]?.text || '', oninput: (e) => set({ text: e.target.value }) }) : h('input', { type: 'text', dir: 'auto', value: ans[x.id]?.text || '', oninput: (e) => set({ text: e.target.value }) }); t.setAttribute('autocomplete', 'off'); inp = t; }
     const nav = async (n) => { await saveCur(); cur = n; since = Date.now(); draw(); };
-    body.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'spread' }, h('b', {}, `${tr('Question', 'سؤال')} ${cur + 1} / ${qs.length}`), h('span', { class: 'tag' }, `${x.points} ${tr('pts', 'درجة')}`)), h('p', { style: { fontSize: '20px', fontWeight: 600, margin: '14px 0' } }, x.text), inp,
+    body.replaceChildren(h('div', { class: 'card' }, h('div', { class: 'spread' }, h('b', {}, `${tr('Question', 'سؤال')} ${cur + 1} / ${qs.length}`), h('span', { class: 'tag' }, `${x.points} ${tr('pts', 'درجة')}`)), h('p', { dir: qdir(x.text), style: { fontSize: '20px', fontWeight: 600, margin: '14px 0' } }, x.text), inp,
       h('div', { class: 'spread', style: { marginTop: '16px' } }, h('button', { class: 'btn sec', disabled: cur === 0, onclick: () => nav(cur - 1) }, tr('Previous', 'السابق')), h('button', { class: 'btn', disabled: cur === qs.length - 1, onclick: () => nav(cur + 1) }, tr('Next', 'التالي')))));
     drawPal();
   };
