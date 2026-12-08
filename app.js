@@ -175,7 +175,7 @@ export async function render() {
   const base = role === 'admin' ? '/a' : role === 'teacher' ? '/t' : '/s';
   if (!hash.startsWith(base)) return go(base);
   mount(shell(spinner(), []));
-  const mod = await import(role === 'admin' ? './admin.js?v=15' : role === 'teacher' ? './teacher.js?v=15' : './student.js?v=16');
+  const mod = await import(role === 'admin' ? './admin.js?v=15' : role === 'teacher' ? './teacher.js?v=15' : './student.js?v=17');
   try { await mod.view(hash, shell); } catch (e) { console.error(e); mount(shell(h('div', { class: 'card' }, tr('Something went wrong: ', 'حصلت مشكلة: ') + errText(e)), [])); }
 }
 
